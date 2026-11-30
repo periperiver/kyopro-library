@@ -60,4 +60,5 @@ public:
     res.root=std::move(nroot);
     return res;
   }
+  static void clear(){np::clear();}
 };

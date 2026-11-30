@@ -33,10 +33,12 @@ struct MemoryPool{
     new (pool[res>>lg][res&(N-1)].storage) T(std::forward<Args>(args)...);
     return res;
   }
-  void deallocate(int k){
-    (*this)[k]->~T();
-    pool[k>>lg][k&(N-1)].next=head;
-    head=k;
+  inline void deallocate(int k){
+    if(k<i){
+      (*this)[k]->~T();
+      pool[k>>lg][k&(N-1)].next=head;
+      head=k;
+    }
   }
   void clear(){
     head=-1;

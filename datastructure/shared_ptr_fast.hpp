@@ -59,6 +59,9 @@ public:
     res.id=mp.allocate(std::forward<Args>(args)...);
     return res;
   }
+  static void clear(){
+    mp.clear();
+  }
   ~shared_ptr_fast(){
     release();
   }

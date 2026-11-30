@@ -30,4 +30,5 @@ public:
     return res;
   }
   int size(int u)const{return -p.get(root(u));}
+  static void clear(){PersistentArray16<int>::clear();}
 };

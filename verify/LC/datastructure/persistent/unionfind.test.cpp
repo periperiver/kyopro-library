@@ -13,4 +13,5 @@ int main(){
     if(t==0)uf[i]=uf[k].merge(u,v);
     else wt(uf[k].same(u,v)),wt('\n');
   }
+  PersistentUnionFind::clear();
 }

@@ -44,4 +44,5 @@ public:
     return std::make_optional(M::op(su,M::inverse(sv)));
   }
   int size(int u)const{return -p.get(root(u)).first;}
+  static void clear(){PersistentArray16<std::pair<int,S>>::clear();}
 };
