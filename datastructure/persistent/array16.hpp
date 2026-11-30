@@ -2,54 +2,66 @@
 #include<vector>
 #include<array>
 #include<cassert>
+#include "../memory_pool.hpp"
 template<typename T>
 struct PersistentArray16{
 private:
   struct node{
-    std::array<node*,16>ch;
+    std::array<int,16>ch;
     T dat;
     node():dat(){
-      ch.fill(nullptr);
+      ch.fill(-1);
     }
   };
-  int n;
-  node *root;
+  int n,root;
+  static MemoryPool<node>mp;
 public:
-  PersistentArray16():n(0),root(nullptr){}
-  explicit PersistentArray16(std::vector<T>init):n(init.size()),root(new node()){
+  PersistentArray16():n(0),root(-1){}
+  explicit PersistentArray16(std::vector<T>init):n(init.size()),root(mp.size()){
+    mp.allocate();
     for(int i=0;i<n;i++){
-      node *nd=root;
+      int id=root;
       for(int x=i;x>0;x=(x-1)>>4){
-        if(!nd->ch[(x-1)&15])nd->ch[(x-1)&15]=new node();
-        nd=nd->ch[(x-1)&15];
+        node*nd=mp[id];
+        if(nd->ch[(x-1)&15]==-1){
+          nd->ch[(x-1)&15]=mp.size();
+          mp.allocate();
+        }
+        id=nd->ch[(x-1)&15];
       }
-      nd->dat=init[i];
+      mp[id]->dat=init[i];
     }
   }
   PersistentArray16(int n,T init):PersistentArray16(std::vector<T>(n,init)){}
   T get(int i)const{
     assert(0<=i&&i<n);
-    node *nd=root;
+    int id=root;
     while(i>0){
-      nd=nd->ch[(i-1)&15];
+      id=mp[id]->ch[(i-1)&15];
       i=(i-1)>>4;
     }
-    return nd->dat;
+    return mp[id]->dat;
   }
   [[nodiscard]]PersistentArray16 set(int i,T v){
     assert(0<=i&&i<n);
-    node *nroot=new node();
-    node *ndpre=root;
-    node *ndnxt=nroot;
+    int nroot=mp.size();
+    int ndpreid=root;
+    int ndnxtid=nroot;
+    mp.allocate();
     while(i>0){
+      node*ndpre=mp[ndpreid];
+      node*ndnxt=mp[ndnxtid];
       ndnxt->ch=ndpre->ch;
       ndnxt->dat=ndpre->dat;
       int ni=(i-1)&15;
-      ndnxt->ch[ni]=new node();
-      ndnxt=ndnxt->ch[ni];
-      ndpre=ndpre->ch[ni];
+      ndnxt->ch[ni]=mp.size();
+      mp.allocate();
+      ndpreid=ndpre->ch[ni];
+      ndnxtid=ndnxt->ch[ni];
       i=(i-1)>>4;
     }
+    node*ndpre=mp[ndpreid];
+    node*ndnxt=mp[ndnxtid];
     ndnxt->ch=ndpre->ch;
     ndnxt->dat=v;
     PersistentArray16 res;
@@ -58,3 +70,4 @@ public:
     return res;
   }
 };
+template<typename T>MemoryPool<typename PersistentArray16<T>::node> PersistentArray16<T>::mp;

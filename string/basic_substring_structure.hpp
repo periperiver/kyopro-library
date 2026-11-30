@@ -17,3 +17,4 @@ struct BasicSubstringStructure{
     return res;
   }(std::move(s))){}
 };
+//未完成
