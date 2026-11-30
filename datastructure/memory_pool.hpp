@@ -7,43 +7,41 @@
 template<typename T>
 struct MemoryPool{
   union node{
-    node *next;
+    int next;
     alignas(T) char storage[sizeof(T)];
   };
   static constexpr int lg=12;
   static constexpr int N=1<<lg;
   std::vector<std::unique_ptr<node[]>>pool;
-  node *head;
-  int i,j;
+  int head;
+  int i;
   void expand(){
     pool.emplace_back(std::make_unique<node[]>(N));
   }
-  MemoryPool():head(nullptr),i(0),j(0){expand();}
+  MemoryPool():head(-1),i(0){}
   template<typename...Args>
-  T* allocate(Args&&...args){
-    node* ptr;
-    if(head){
-      ptr=head;
-      head=head->next;
+  int allocate(Args&&...args){
+    int res;
+    if(head!=-1){
+      res=head;
+      head=pool[head>>lg][head&(N-1)].next;
     }
     else{
-      ptr=&pool[i][j++];
-      if(j==N){
-        i++,j=0;
-        if(i==(int)pool.size())expand();
-      }
+      res=i++;
+      if((res>>lg)==(int)pool.size())expand();
     }
-    return new (ptr->storage) T(std::forward<Args>(args)...);
+    new (pool[res>>lg][res&(N-1)].storage) T(std::forward<Args>(args)...);
+    return res;
   }
-  void deallocate(T*ptr){
-    node *p=reinterpret_cast<node*>(ptr);
-    p->next=head;
-    head=p;
+  void deallocate(int k){
+    (*this)[k]->~T();
+    pool[k>>lg][k&(N-1)].next=head;
+    head=k;
   }
   void clear(){
-    head=nullptr;
-    i=j=0;
+    head=-1;
+    i=0;
   }
   T* operator[](int k)const{return reinterpret_cast<T*>(pool[k>>lg][k&(N-1)].storage);}
-  int size()const{return (i<<lg)+j;}
+  int size()const{return i;}
 };
