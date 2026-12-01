@@ -19,7 +19,7 @@ private:
     else return nd->right;
   }
   static constexpr bool is_balanced(std::size_t lsz,std::size_t rsz){return std::min(lsz,rsz)>=(lsz+rsz)/alpha;}
-  np merge_rec(np lnd,np rnd){
+  static np merge_rec(np lnd,np rnd){
     if(!lnd)return rnd;
     if(!rnd)return lnd;
     if(is_balanced(lnd->sz,rnd->sz))return node::update(lnd,rnd);
@@ -49,7 +49,7 @@ private:
     }
   }
   template<int need=3>
-  std::pair<np,np>split_rec(np nd,std::size_t k){
+  static std::pair<np,np>split_rec(np nd,std::size_t k){
     if(k==0)return std::make_pair(nullptr,nd);
     if(k==nd->sz)return std::make_pair(nd,nullptr);
     np x,y;
@@ -71,7 +71,7 @@ private:
     }
   }
   template<typename T>
-  np set_rec(np nd,std::size_t k,T v){
+  static np set_rec(np nd,std::size_t k,T v){
     if(!get_left(nd))return node::single(v);
     auto [lnd,rnd]=node::push(nd);
     if(k<lnd->sz)lnd=set_rec(lnd,k,v);
@@ -104,14 +104,14 @@ public:
     *this=rhs;
   }
   PersistentWeightBalancedTree(PersistentWeightBalancedTree&&rhs):root(std::move(rhs.root)){rhs.root=nullptr;}
-  [[nodiscard]]PersistentWeightBalancedTree merge(PersistentWeightBalancedTree rhs){
+  [[nodiscard]]PersistentWeightBalancedTree merge(PersistentWeightBalancedTree rhs)const{
     np nd=merge_rec(root,rhs.root);
     PersistentWeightBalancedTree res;
     res.root=nd;
     return res;
   }
   template<int need=3>
-  [[nodiscard]]std::pair<PersistentWeightBalancedTree,PersistentWeightBalancedTree>split(std::size_t k){
+  [[nodiscard]]std::pair<PersistentWeightBalancedTree,PersistentWeightBalancedTree>split(std::size_t k)const{
     static_assert(1<=need&&need<=3);
     assert(k<=size());
     auto [lnd,rnd]=split_rec<need>(root,k);
@@ -143,7 +143,7 @@ public:
     return nd;
   }
   template<typename T>
-  [[nodiscard]]PersistentWeightBalancedTree set(std::size_t k,T v){
+  [[nodiscard]]PersistentWeightBalancedTree set(std::size_t k,T v)const{
     static_assert(requires(T x){node::single(x);});
     assert(root&&k<root->sz);
     PersistentWeightBalancedTree res;
