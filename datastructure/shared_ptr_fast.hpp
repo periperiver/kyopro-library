@@ -22,6 +22,7 @@ private:
   }
 public:
   shared_ptr_fast():id(-1){}
+  shared_ptr_fast(std::nullptr_t):id(-1){}
   shared_ptr_fast(const shared_ptr_fast&s):id(s.id){
     if(id!=-1)mp[id]->count++;
   }

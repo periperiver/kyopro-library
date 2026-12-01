@@ -6,21 +6,19 @@
 #include<concepts>
 #include<functional>
 #include<memory>
-namespace persistent_weight_balanced_tree_impl{
-template<typename T>
-concept Node=requires(T x){
-  requires std::same_as<decltype(x.left),T*>||std::same_as<decltype(x.left),std::shared_ptr<T>>;
-  requires std::same_as<decltype(x.left),decltype(x.right)>;
-  {x.sz}->std::convertible_to<size_t>;
-  {T::push(x.left)}->std::same_as<std::pair<decltype(x.left),decltype(x.left)>>;
-  {T::update(x.left,x.left)}->std::same_as<decltype(x.left)>;
-  {T::clone(x.left)}->std::same_as<decltype(x.left)>;
-};
-template<Node node,size_t alpha=4>
+template<typename node,std::size_t alpha=4>
 struct PersistentWeightBalancedTree{
-  private:
-  constexpr bool is_balanced(size_t lsz,size_t rsz){return std::min(lsz,rsz)>=(lsz+rsz)/alpha;}
-  using np=decltype(std::declval<node>().left);
+private:
+  using np=typename node::np;
+  static constexpr np get_left(np nd){
+    if constexpr(requires(){node::get_left(nd);})return node::get_left(nd);
+    else return nd->left;
+  }
+  static constexpr np get_right(np nd){
+    if constexpr(requires(){node::get_right(nd);})return node::get_right(nd);
+    else return nd->right;
+  }
+  static constexpr bool is_balanced(std::size_t lsz,std::size_t rsz){return std::min(lsz,rsz)>=(lsz+rsz)/alpha;}
   np merge_rec(np lnd,np rnd){
     if(!lnd)return rnd;
     if(!rnd)return lnd;
@@ -29,7 +27,7 @@ struct PersistentWeightBalancedTree{
       auto [x,y]=node::push(lnd);
       y=merge_rec(y,rnd);
       if(is_balanced(x->sz,y->sz))return node::update(x,y);
-      if(is_balanced(x->sz,y->left->sz)&&is_balanced(x->sz+y->left->sz,y->right->sz)){
+      if(is_balanced(x->sz,get_left(y)->sz)&&is_balanced(x->sz+get_left(y)->sz,get_right(y)->sz)){
         auto [y1,y2]=node::push(y);
         return node::update(node::update(x,y1),y2);
       }
@@ -41,7 +39,7 @@ struct PersistentWeightBalancedTree{
       auto [x,y]=node::push(rnd);
       x=merge_rec(lnd,x);
       if(is_balanced(x->sz,y->sz))return node::update(x,y);
-      if(is_balanced(x->right->sz,y->sz)&&is_balanced(x->left->sz,x->right->sz+y->sz)){
+      if(is_balanced(get_right(x)->sz,y->sz)&&is_balanced(get_left(x)->sz,get_right(x)->sz+y->sz)){
         auto [x1,x2]=node::push(x);
         return node::update(x1,node::update(x2,y));
       }
@@ -51,11 +49,11 @@ struct PersistentWeightBalancedTree{
     }
   }
   template<int need=3>
-  std::pair<np,np>split_rec(np nd,size_t k){
+  std::pair<np,np>split_rec(np nd,std::size_t k){
     if(k==0)return std::make_pair(nullptr,nd);
     if(k==nd->sz)return std::make_pair(nd,nullptr);
     np x,y;
-    if(k<nd->left->sz){
+    if(k<get_left(nd)->sz){
       if constexpr(need==3)std::tie(x,y)=node::push(nd);
       else std::tie(x,y)=node::template push<need|1>(nd);
       auto [lnd,rnd]=split_rec<need>(x,k);
@@ -66,15 +64,15 @@ struct PersistentWeightBalancedTree{
     else{
       if constexpr(need==3)std::tie(x,y)=node::push(nd);
       else std::tie(x,y)=node::template push<need|2>(nd);
-      auto [lnd,rnd]=split_rec<need>(y,k-nd->left->sz);
+      auto [lnd,rnd]=split_rec<need>(y,k-get_left(nd)->sz);
       if constexpr(need==1)return std::make_pair(merge_rec(x,lnd),nullptr);
       if constexpr(need==2)return std::make_pair(nullptr,rnd);
       return std::make_pair(merge_rec(x,lnd),rnd);
     }
   }
   template<typename T>
-  np set_rec(np nd,size_t k,T v){
-    if(!nd->left)return node::single(v);
+  np set_rec(np nd,std::size_t k,T v){
+    if(!get_left(nd))return node::single(v);
     auto [lnd,rnd]=node::push(nd);
     if(k<lnd->sz)lnd=set_rec(lnd,k,v);
     else rnd=set_rec(rnd,k-lnd->sz,v);
@@ -113,7 +111,7 @@ public:
     return res;
   }
   template<int need=3>
-  [[nodiscard]]std::pair<PersistentWeightBalancedTree,PersistentWeightBalancedTree>split(size_t k){
+  [[nodiscard]]std::pair<PersistentWeightBalancedTree,PersistentWeightBalancedTree>split(std::size_t k){
     static_assert(1<=need&&need<=3);
     assert(k<=size());
     auto [lnd,rnd]=split_rec<need>(root,k);
@@ -129,10 +127,10 @@ public:
   }
   np operator->(){return root;}
   np get_root()const{return root;}
-  np get(size_t k)const{
+  np get(std::size_t k)const{
     assert(root&&k<root->sz);
     np nd=root;
-    while(nd->left){
+    while(get_left(nd)){
       auto [lnd,rnd]=node::push(nd);
       if(k<lnd->sz)nd=lnd;
       else k-=lnd->sz,nd=rnd;
@@ -140,14 +138,12 @@ public:
     return nd;
   }
   template<typename T>
-  [[nodiscard]]PersistentWeightBalancedTree set(size_t k,T v){
+  [[nodiscard]]PersistentWeightBalancedTree set(std::size_t k,T v){
     static_assert(requires(T x){node::single(x);});
     assert(root&&k<root->sz);
     PersistentWeightBalancedTree res;
     res.root=set_rec(root,k,v);
     return res;
   }
-  size_t size()const{return root?root->sz:0;}
+  std::size_t size()const{return root?root->sz:0;}
 };
-}
-using persistent_weight_balanced_tree_impl::PersistentWeightBalancedTree;

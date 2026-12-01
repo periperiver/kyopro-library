@@ -86,7 +86,7 @@ int main(){
       int k,l,r;
       rd(k),rd(l),rd(r);
       k++;
-      wt(seg[k].split(l).second.split(r-l).first->sum.val()),wt('\n');
+      wt(seg[k].split<2>(l).second.split<1>(r-l).first->sum.val()),wt('\n');
     }
   }
 }
