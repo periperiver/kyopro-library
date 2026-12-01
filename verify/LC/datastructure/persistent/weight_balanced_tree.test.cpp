@@ -4,6 +4,7 @@
 #include "math/modint.hpp"
 using mint=mint998;
 struct node{
+  using np=node*;
   node *left,*right;
   int sz;
   mint a,b;
