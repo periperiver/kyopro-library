@@ -103,7 +103,7 @@ public:
   PersistentWeightBalancedTree(const PersistentWeightBalancedTree&rhs){
     *this=rhs;
   }
-  PersistentWeightBalancedTree(PersistentWeightBalancedTree&&rhs):root(rhs.root){}
+  PersistentWeightBalancedTree(PersistentWeightBalancedTree&&rhs):root(std::move(rhs.root)){rhs.root=nullptr;}
   [[nodiscard]]PersistentWeightBalancedTree merge(PersistentWeightBalancedTree rhs){
     np nd=merge_rec(root,rhs.root);
     PersistentWeightBalancedTree res;
@@ -121,8 +121,12 @@ public:
     return std::make_pair(res1,res2);
   }
   PersistentWeightBalancedTree &operator=(const PersistentWeightBalancedTree&rhs){
-    if(rhs.root)root=node::clone(rhs.root);
-    else root=nullptr;
+    root=rhs.root;
+    return *this;
+  }
+  PersistentWeightBalancedTree &operator=(PersistentWeightBalancedTree&&rhs){
+    root=std::move(rhs.root);
+    rhs.root=nullptr;
     return *this;
   }
   np operator->(){return root;}
