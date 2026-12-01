@@ -121,7 +121,8 @@ public:
     return std::make_pair(res1,res2);
   }
   PersistentWeightBalancedTree &operator=(const PersistentWeightBalancedTree&rhs){
-    root=rhs.root;
+    if(rhs.root)root=node::clone(rhs.root);
+    else root=nullptr;
     return *this;
   }
   PersistentWeightBalancedTree &operator=(PersistentWeightBalancedTree&&rhs){
