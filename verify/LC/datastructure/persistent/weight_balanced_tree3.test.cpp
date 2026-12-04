@@ -90,4 +90,5 @@ int main(){
       wt(seg[k].split<2>(l).second.split<1>(r-l).first->sum.val()),wt('\n');
     }
   }
+  node::np::clear();
 }
