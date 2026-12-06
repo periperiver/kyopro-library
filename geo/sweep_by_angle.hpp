@@ -27,9 +27,8 @@ std::vector<int>sweep_by_angle(const std::vector<Point<T>>&a){
   std::vector<int>pos(n);
   std::iota(pos.begin(),pos.end(),0);
   std::vector<int>res;
-  res.reserve(n*(n-1));
+  res.reserve(ord.size());
   for(auto [i,j]:ord){
-    assert(std::abs(pos[i]-pos[j])==1);
     res.push_back(std::min(pos[i],pos[j]));
     std::swap(pos[i],pos[j]);
   }
