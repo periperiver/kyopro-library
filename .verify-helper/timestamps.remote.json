@@ -247,6 +247,7 @@
 "verify/self/geo/dynamic_cht.test.cpp": "2026-07-24 22:57:22 +0900",
 "verify/self/geo/linear_maximization.test.cpp": "2026-09-28 15:38:10 +0900",
 "verify/self/geo/static_convex_hull3d.test.cpp": "2026-07-24 22:57:22 +0900",
+"verify/self/geo/sweep_by_angle.test.cpp": "2026-12-06 20:18:48 +0900",
 "verify/self/geo/union_rectangles_range.test.cpp": "2026-09-01 12:13:27 +0900",
 "verify/self/graph/erased_shortest_path.test.cpp": "2026-10-26 00:09:29 +0900",
 "verify/self/graph/maximum_independent_set.test.cpp": "2026-07-24 22:57:22 +0900",
