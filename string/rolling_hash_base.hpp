@@ -40,5 +40,19 @@ struct RH{
     return *this;
   }
   friend RH operator+(const RH&lhs,const RH&rhs){return RH(lhs)+=rhs;}
+  template<std::integral T>
+  RH &operator*=(T e){
+    assert(0<=e);
+    RH a(*this);
+    *this=RH();
+    while(e){
+      if(e&1)*this+=a;
+      a+=a;
+      e>>=1;
+    }
+    return *this;
+  }
+  template<std::integral T>
+  friend RH operator*(const RH&lhs,T e){return RH(lhs)*=e;}
   auto operator<=>(const RH&)const=default;
 };

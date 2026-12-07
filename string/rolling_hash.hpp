@@ -22,4 +22,15 @@ public:
     res.v=dat[r]-dat[l]*res.g;
     return res;
   }
+  template<typename T>
+  RH get_repeated(T l,T r)const{
+    assert(0<=l&&l<=r);
+    if(l/n==r/n)return get(l%n,r%n);
+    RH res;
+    res+=get(l%n,n);
+    l=l/n*n+1;
+    res+=get(0,n)*((r-l)/n);
+    res+=get(0,r%n);
+    return res;
+  }
 };
