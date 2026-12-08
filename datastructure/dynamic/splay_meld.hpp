@@ -12,7 +12,7 @@ T* splay_meld(T*lnd,T*rnd){
   while(true){
     decltype(T::key) k=rnd->key;
     while(true){
-      if constexpr(has_push_v<T>)lnd->push();
+      if constexpr(has_push<T>)lnd->push();
       if(k<lnd->key){
         if(lnd->left)lnd=lnd->left;
         else break;
@@ -29,14 +29,14 @@ T* splay_meld(T*lnd,T*rnd){
       rlnd=lnd->right;
       llnd->right=nullptr;
       if(rlnd)rlnd->par=nullptr;
-      if constexpr(has_update_v<T>)llnd->update();
+      if constexpr(has_update<T>)llnd->update();
     }
     else{
       llnd=lnd->left;
       rlnd=lnd;
       rlnd->left=nullptr;
       llnd->par=nullptr;
-      if constexpr(has_update_v<T>)rlnd->update();
+      if constexpr(has_update<T>)rlnd->update();
     }
     res=merge(res,llnd);
     lnd=rlnd;

@@ -17,19 +17,19 @@ void tt_expose(T*nd){
       light->par=nd;
       nd->right->par=light;
       nd->right=nullptr;
-      if constexpr(has_update_v<T>)light->update(),nd->update();
+      if constexpr(has_update<T>)light->update(),nd->update();
     }
     if(!nd->par)break;
     T *pon=nd->par;
     splay(pon);
     splay(pon->par);
-    if constexpr(has_push_v<T>)pon->push();
+    if constexpr(has_push<T>)pon->push();
     if(pon->par->right){
       pon->middle=pon->par->right;
       pon->middle->par=pon;
       pon->par->right=nd;
       nd->par=pon->par;
-      if constexpr(has_update_v<T>)pon->update(),pon->par->update();
+      if constexpr(has_update<T>)pon->update(),pon->par->update();
     }
     else{
       pon->par->right=nd;
@@ -50,7 +50,7 @@ void tt_expose(T*nd){
         l->par=pon->par;
         l->par->middle=l;
       }
-      if constexpr(has_update_v<T>)nd->par->update();
+      if constexpr(has_update<T>)nd->par->update();
       delete(pon);
     }
   }
@@ -62,7 +62,7 @@ void tt_link(T*u,T*v){
   v->reverse();
   u->right=v;
   v->par=u;
-  if constexpr(has_update_v<T>)u->update();
+  if constexpr(has_update<T>)u->update();
 }
 template<typename T>
 void tt_cut(T*u,T*v){
@@ -71,5 +71,5 @@ void tt_cut(T*u,T*v){
   tt_expose(v);
   v->left=nullptr;
   u->par=nullptr;
-  if constexpr(has_update_v<T>)v->update();
+  if constexpr(has_update<T>)v->update();
 }

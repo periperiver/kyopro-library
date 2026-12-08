@@ -3,17 +3,17 @@
 #include<functional>
 template<typename T,typename Func>
 [[nodiscard]]T* top_down_splay(T*root,const Func&f){
-  static_assert(!has_update_v<T>);
+  static_assert(!has_update<T>);
   static_assert(std::is_convertible_v<Func,std::function<int(T*)>>);
   T nil;
   T*lnd=&nil,*rnd=&nil;
   while(true){
-    if constexpr(has_push_v<T>)root->push();
+    if constexpr(has_push<T>)root->push();
     int op=f(root);
     if(op==0)break;
     else if(op==-1){
       T*ch=root->left;
-      if constexpr(has_push_v<T>)ch->push();
+      if constexpr(has_push<T>)ch->push();
       int op2=f(ch);
       if(op2==0){
         rnd->left=root;
@@ -40,7 +40,7 @@ template<typename T,typename Func>
     }
     else if(op==1){
       T*ch=root->right;
-      if constexpr(has_push_v<T>)ch->push();
+      if constexpr(has_push<T>)ch->push();
       int op2=f(ch);
       if(op2==0){
         lnd->right=root;
