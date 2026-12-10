@@ -10,6 +10,6 @@ int main(){
     rd(t),rd(x);
     if(t==0)bt::add(x);
     else if(t==1)bt::erase(x);
-    else wt(x^bt::query(x)),wt('\n');
+    else wt(bt::query(x)),wt('\n');
   }
 }

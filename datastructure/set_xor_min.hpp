@@ -46,7 +46,7 @@ public:
     }
   }
   static T query(T x){
-    if(pool[0].c_mask==0)return ~x;
+    if(pool[0].c_mask==0)return std::numeric_limits<T>::max();
     T res=0;
     int nd=0;
     for(int i=lc;i--;){
@@ -54,7 +54,7 @@ public:
       nd=pool[nd].ch[best];
       res|=best<<i*4;
     }
-    return res;
+    return res^x;
   }
   static void clear(){
     ptr=1;
