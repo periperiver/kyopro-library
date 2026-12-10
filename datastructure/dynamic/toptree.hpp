@@ -1,12 +1,13 @@
 #pragma once
 #include "splay.hpp"
-template<typename T>
-void tt_expose(T*nd){
+template<bbst::np T>
+void tt_expose(T nd){
+  static_assert(std::is_pointer_v<T>);
   while(true){
     splay(nd);
     if(nd->right){
       nd->right->par=nullptr;
-      T *light=new T();
+      T light=new bbst::element_type<T>();
       light->vertex=false;
       light->middle=nd->right;
       if(nd->middle){
@@ -20,7 +21,7 @@ void tt_expose(T*nd){
       if constexpr(has_update<T>)light->update(),nd->update();
     }
     if(!nd->par)break;
-    T *pon=nd->par;
+    T pon=nd->par;
     splay(pon);
     splay(pon->par);
     if constexpr(has_push<T>)pon->push();
@@ -34,7 +35,7 @@ void tt_expose(T*nd){
     else{
       pon->par->right=nd;
       nd->par=pon->par;
-      T *l=pon->left,*r=pon->right;
+      T l=pon->left,r=pon->right;
       if(l&&r){
         l->par=nullptr;
         r->par=nullptr;
@@ -55,8 +56,9 @@ void tt_expose(T*nd){
     }
   }
 }
-template<typename T>
-void tt_link(T*u,T*v){
+template<bbst::np T>
+void tt_link(T u,T v){
+  static_assert(std::is_pointer_v<T>);
   tt_expose(u);
   tt_expose(v);
   v->reverse();
@@ -64,8 +66,9 @@ void tt_link(T*u,T*v){
   v->par=u;
   if constexpr(has_update<T>)u->update();
 }
-template<typename T>
-void tt_cut(T*u,T*v){
+template<bbst::np T>
+void tt_cut(T u,T v){
+  static_assert(std::is_pointer_v<T>);
   tt_expose(u);
   u->reverse();
   tt_expose(v);

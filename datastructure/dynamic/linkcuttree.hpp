@@ -1,7 +1,7 @@
 #pragma once
 #include "splay.hpp"
-template<typename T>
-void lct_expose(T*nd){
+template<bbst::np T>
+void lct_expose(T nd){
   while(true){
     splay(nd);
     nd->right=nullptr;
@@ -12,14 +12,14 @@ void lct_expose(T*nd){
     if constexpr(has_update<T>)nd->par->update();
   }
 }
-template<typename T>
-void lct_link(T*u,T*v){
+template<bbst::np T>
+void lct_link(T u,T v){
   lct_expose(v);
   v->reverse();
   v->par=u;
 }
-template<typename T>
-void lct_cut(T*u,T*v){
+template<bbst::np T>
+void lct_cut(T u,T v){
   lct_expose(u);
   u->reverse();
   lct_expose(v);

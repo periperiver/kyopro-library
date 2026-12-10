@@ -1,0 +1,60 @@
+#pragma once
+#include "move_ptr.hpp"
+#include<cassert>
+namespace bf{
+void if_eq(int lhs,int rhs,auto true_source,auto false_source){
+  assert(lhs!=rhs);
+  move_ptr(0,lhs);
+  std::cout<<"[-";
+  move_ptr(lhs,rhs);
+  std::cout<<"-";
+  move_ptr(rhs,lhs);
+  std::cout<<"]";
+  std::cout<<"+";
+  move_ptr(lhs,rhs);
+  std::cout<<"[[-]";
+  move_ptr(rhs,lhs);
+  std::cout<<"-";
+  move_ptr(lhs,0);
+  false_source();
+  move_ptr(0,rhs);
+  std::cout<<"]";
+  move_ptr(rhs,lhs);
+  std::cout<<"[-";
+  move_ptr(lhs,0);
+  true_source();
+  move_ptr(0,lhs);
+  std::cout<<"]";
+  move_ptr(lhs,0);
+}
+void if_less(int lhs,int rhs,int work,auto true_source,auto false_source){
+  assert(lhs!=rhs);
+  assert(lhs<work);
+  assert(rhs<work);
+  move_ptr(0,work);
+  std::cout<<"[-]>[-]+>[-]>[-]";
+  move_ptr(work+3,lhs);
+  std::cout<<"[-";
+  move_ptr(lhs,work+3);
+  std::cout<<"+";
+  move_ptr(work+3,lhs);
+  std::cout<<"]";
+  move_ptr(lhs,rhs);
+  std::cout<<"[-";
+  move_ptr(rhs,work);
+  std::cout<<"+";
+  move_ptr(work,rhs);
+  std::cout<<"]";
+  move_ptr(rhs,work);
+  std::cout<<"[>>>[-<]<<-]>[-";
+  move_ptr(work+1,0);
+  false_source();
+  move_ptr(0,work+2);
+  std::cout<<"]<<[";
+  move_ptr(work,0);
+  true_source();
+  move_ptr(0,work);
+  std::cout<<"[-]]";
+  move_ptr(work,0);
+}
+}

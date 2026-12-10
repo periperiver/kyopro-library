@@ -1,16 +1,16 @@
 #pragma once
 #include "splay.hpp"
-template<typename T>
-T* splay_meld(T*lnd,T*rnd){
+template<bbst::np T>
+T splay_meld(T lnd,T rnd){
   static_assert(std::is_integral_v<decltype(T::key)>);
   if(!lnd)return rnd;
   if(!rnd)return lnd;
-  T *res=nullptr;
+  T res=nullptr;
   lnd=left_most(lnd);
   rnd=left_most(rnd);
   if(lnd->key>rnd->key)std::swap(lnd,rnd);
   while(true){
-    decltype(T::key) k=rnd->key;
+    decltype(bbst::element_type<T>::key) k=rnd->key;
     while(true){
       if constexpr(has_push<T>)lnd->push();
       if(k<lnd->key){
@@ -23,7 +23,7 @@ T* splay_meld(T*lnd,T*rnd){
       }
     }
     splay<T,true>(lnd);
-    T *llnd,*rlnd;
+    T llnd,rlnd;
     if(lnd->key<=k){
       llnd=lnd;
       rlnd=lnd->right;

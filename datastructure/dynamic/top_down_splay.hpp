@@ -1,18 +1,19 @@
 #pragma once
 #include "splay.hpp"
 #include<functional>
-template<typename T,typename Func>
-[[nodiscard]]T* top_down_splay(T*root,const Func&f){
+template<bbst::np T,typename Func>
+[[nodiscard]]T top_down_splay(T root,const Func&f){
   static_assert(!has_update<T>);
   static_assert(std::is_convertible_v<Func,std::function<int(T*)>>);
-  T nil;
-  T*lnd=&nil,*rnd=&nil;
+  static_assert(std::is_pointer_v<T>);
+  bbst::element_type<T> nil;
+  T lnd=&nil,rnd=&nil;
   while(true){
     if constexpr(has_push<T>)root->push();
     int op=f(root);
     if(op==0)break;
     else if(op==-1){
-      T*ch=root->left;
+      T ch=root->left;
       if constexpr(has_push<T>)ch->push();
       int op2=f(ch);
       if(op2==0){
@@ -22,7 +23,7 @@ template<typename T,typename Func>
         break;
       }
       else if(op2==-1){
-        T*ch2=ch->left;
+        T ch2=ch->left;
         rnd->left=ch;
         root->left=ch->right;
         ch->right=root;
@@ -30,7 +31,7 @@ template<typename T,typename Func>
         root=ch2;
       }
       else if(op2==1){
-        T*ch2=ch->right;
+        T ch2=ch->right;
         rnd->left=root;
         lnd->right=ch;
         rnd=rnd->left;
@@ -39,7 +40,7 @@ template<typename T,typename Func>
       }
     }
     else if(op==1){
-      T*ch=root->right;
+      T ch=root->right;
       if constexpr(has_push<T>)ch->push();
       int op2=f(ch);
       if(op2==0){
@@ -49,7 +50,7 @@ template<typename T,typename Func>
         break;
       }
       else if(op2==-1){
-        T*ch2=ch->left;
+        T ch2=ch->left;
         lnd->right=root;
         rnd->left=ch;
         lnd=lnd->right;
@@ -57,7 +58,7 @@ template<typename T,typename Func>
         root=ch2;
       }
       else if(op2==1){
-        T*ch2=ch->right;
+        T ch2=ch->right;
         lnd->right=ch;
         root->right=ch->left;
         ch->left=root;
