@@ -241,6 +241,7 @@
 "verify/self/datastructure/range_set.test.cpp": "2026-08-26 16:17:12 +0900",
 "verify/self/datastructure/static_range_mex.test.cpp": "2026-08-31 11:09:17 +0900",
 "verify/self/datastructure/static_rectangle_add_rectangle_sum.test.cpp": "2026-10-13 22:50:24 +0900",
+"verify/self/datastructure/static_rectangle_sum3d.test.cpp": "2026-12-10 23:59:01 +0900",
 "verify/self/datastructure/subset_query.test.cpp": "2026-09-27 15:39:06 +0900",
 "verify/self/dp/egz.test.cpp": "2026-07-24 22:57:22 +0900",
 "verify/self/dp/subset_sum.test.cpp": "2026-09-01 12:56:18 +0900",
