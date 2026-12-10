@@ -69,7 +69,7 @@ public:
   void add(T x){
     np nd=root;
     for(int i=lc;i--;){
-      int k=x>>i*4&15;
+      int k=x>>i*3&7;
       if(!nd->ch[k]){
         nd->ch[k]=np::make();
         nd->ch[k]->par=nd;
@@ -81,14 +81,14 @@ public:
   void erase(T x){
     np nd=root;
     for(int i=lc;i--;){
-      int k=x>>i*4&15;
+      int k=x>>i*3&7;
       if(!nd->ch[k])return;
       nd=nd->ch[k];
     }
     for(int i=0;i<lc;i++){
       if(nd->c_mask)break;
       np nxt=nd->par;
-      int k=x>>i*4&15;
+      int k=x>>i*3&7;
       nxt->ch[k]=nullptr;
       nxt->c_mask^=1<<k;
       nd.release();
@@ -100,9 +100,9 @@ public:
     T res=0;
     np nd=root;
     for(int i=lc;i--;){
-      int best=pre[nd->c_mask][x>>i*4&15];
+      int best=pre[nd->c_mask][x>>i*3&7];
       nd=nd->ch[best];
-      res|=T(best)<<i*4;
+      res|=T(best)<<i*3;
     }
     return res^x;
   }
