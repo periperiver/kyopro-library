@@ -3,76 +3,110 @@
 #include<type_traits>
 #include<cstdint>
 #include<array>
-template<typename T,int pool_size,int dep>
+#include "ptr_fast.hpp"
+#include<iostream>
+template<typename T,int dep_>
 struct SetXorMin{
-  static_assert(dep%4==0);
+  static constexpr int dep=dep_;
+  static_assert(dep%3==0);
 private:
+  struct node;
+  using np=ptr_fast<node>;
   struct node{
-    int par=-1;
-    uint16_t c_mask;
-    int ch[16];
+    np par;
+    np ch[8];
+    std::uint8_t c_mask;
+    node():par(),ch{},c_mask(0){}
   };
-  static constexpr int lc=dep/4;
-  static std::array<std::array<uint8_t,16>,1<<16>pre;
-  static node pool[];
-  static int ptr;
-public:
-  static void add(T x){
-    int nd=0;
-    for(int i=lc;i--;){
-      uint8_t k=x>>i*4&15;
-      if(!(pool[nd].c_mask>>k&1)){
-        pool[nd].c_mask|=1<<k;
-        pool[nd].ch[k]=ptr;
-        pool[ptr].par=nd;
-        pool[ptr].c_mask=0;
-        ptr++;
+  static constexpr int lc=dep/3;
+  static constexpr auto pre=[](){
+    std::array<std::array<uint8_t,8>,1<<8>res;
+    for(int i=1;i<(1<<8);i++)for(int j=0;j<8;j++){
+      for(int k=0;k<8;k++){
+        int now=j^k;
+        if(i>>now&1){
+          res[i][j]=now;
+          break;
+        }
       }
-      nd=pool[nd].ch[k];
+    }
+    return res;
+  }();
+  void release(){
+    if(root){
+      auto dfs=[&](auto self,np nd)->void {
+        for(int i=0;i<8;i++)if(nd->ch[i])self(self,nd->ch[i]);
+        nd.release();
+      };
+      dfs(dfs,root);
+      root=nullptr;
     }
   }
-  static void erase(T x){
-    int nd=0;
+public:
+  np root;
+  SetXorMin():root(np::make()){}
+  SetXorMin(const SetXorMin&rhs){
+    *this=rhs;
+  }
+  SetXorMin(SetXorMin&&rhs){
+    *this=std::move(rhs);
+  }
+  SetXorMin &operator=(const SetXorMin&rhs){
+    if(this==&rhs)return *this;
+    release();
+    auto dfs=[&](auto self,np nd)->np {
+      np res=np::clone(nd);
+      for(int i=0;i<8;i++)if(res->ch[i])res->ch[i]=self(self,res->ch[i]);
+      return res;
+    };
+    root=dfs(dfs,rhs.root);
+  }
+  SetXorMin &operator=(SetXorMin&&rhs){
+    if(this==&rhs)return *this;
+    release();
+    root=std::move(rhs.root);
+  }
+  void add(T x){
+    np nd=root;
     for(int i=lc;i--;){
-      uint8_t k=x>>i*4&15;
-      if(!(pool[nd].c_mask>>k&1))return;
-      nd=pool[nd].ch[k];
+      int k=x>>i*4&15;
+      if(!nd->ch[k]){
+        nd->ch[k]=np::make();
+        nd->ch[k]->par=nd;
+        nd->c_mask|=1<<k;
+      }
+      nd=nd->ch[k];
+    }
+  }
+  void erase(T x){
+    np nd=root;
+    for(int i=lc;i--;){
+      int k=x>>i*4&15;
+      if(!nd->ch[k])return;
+      nd=nd->ch[k];
     }
     for(int i=0;i<lc;i++){
-      if(pool[nd].c_mask)break;
-      int nxt=pool[nd].par;
-      pool[nxt].c_mask^=1<<(x>>i*4&15);
+      if(nd->c_mask)break;
+      np nxt=nd->par;
+      int k=x>>i*4&15;
+      nxt->ch[k]=nullptr;
+      nxt->c_mask^=1<<k;
+      nd.release();
       nd=nxt;
     }
   }
-  static T query(T x){
-    if(pool[0].c_mask==0)return std::numeric_limits<T>::max();
+  T query(T x)const{
+    if(!root->c_mask)return std::numeric_limits<T>::max();
     T res=0;
-    int nd=0;
+    np nd=root;
     for(int i=lc;i--;){
-      uint8_t best=pre[pool[nd].c_mask][x>>i*4&15];
-      nd=pool[nd].ch[best];
-      res|=best<<i*4;
+      int best=pre[nd->c_mask][x>>i*4&15];
+      nd=nd->ch[best];
+      res|=T(best)<<i*4;
     }
     return res^x;
   }
-  static void clear(){
-    ptr=1;
-    pool[0].c_mask=0;
+  ~SetXorMin(){
+    release();
   }
 };
-template<typename T,int pool_size,int dep>std::array<std::array<uint8_t,16>,1<<16>SetXorMin<T,pool_size,dep>::pre=[](){
-  std::array<std::array<uint8_t,16>,1<<16>res;
-  for(int i=1;i<(1<<16);i++)for(int j=0;j<16;j++){
-    for(int k=0;k<16;k++){
-      int now=j^k;
-      if(i>>now&1){
-        res[i][j]=now;
-        break;
-      }
-    }
-  }
-  return res;
-}();
-template<typename T,int pool_size,int dep>typename SetXorMin<T,pool_size,dep>::node SetXorMin<T,pool_size,dep>::pool[pool_size];
-template<typename T,int pool_size,int dep>int SetXorMin<T,pool_size,dep>::ptr=1;
