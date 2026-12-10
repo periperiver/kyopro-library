@@ -60,6 +60,10 @@ public:
     res.id=mp.allocate(std::forward<Args>(args)...);
     return res;
   }
+  static shared_ptr_fast clone(shared_ptr_fast s){
+    if(s.id==-1)return {};
+    else return make(mp[s.id]->v);
+  }
   static void clear(){
     mp.clear();
   }
