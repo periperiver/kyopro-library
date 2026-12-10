@@ -9,35 +9,25 @@ struct PersistentString{
 private:
   struct node;
   using np=shared_ptr_fast<node>;
-  struct internal{
-    np left,right;
-    internal(){}
-    internal(np left,np right):left(left),right(right){}
-  };
   struct node{
     using np=shared_ptr_fast<node>;
     union{
-      internal i;
+      struct{
+        np left,right;
+      };
       T v;
     };
     std::size_t sz;
     node(){}
     node(T v):v(v),sz(1){}
-    static np get_left(np nd){
-      if(nd->sz==1)return nullptr;
-      else return nd->i.left;
-    }
-    static np get_right(np nd){
-      if(nd->sz==1)return nullptr;
-      else return nd->i.right;
-    }
     template<int need=3>
     static std::pair<np,np>push(np nd){
-      return std::make_pair(nd->i.left,nd->i.right);
+      return std::make_pair(nd->left,nd->right);
     }
     static np update(np lnd,np rnd){
       np res=np::make();
-      new(&res->i) internal(lnd,rnd);
+      new(&res->left) np(lnd);
+      new(&res->right) np(rnd);
       res->sz=lnd->sz+rnd->sz;
       return res;
     }
@@ -50,12 +40,16 @@ private:
       }
       else{
         res->sz=nd->sz;
-        new(&res->i) internal(nd->i);
+        new(&res->left) np(nd->left);
+        new(&res->right) np(nd->right);
       }
       return res;
     }
     ~node(){
-      if(sz>std::size_t(1))i.~internal();
+      if(sz>std::size_t(1)){
+        left.~shared_ptr_fast();
+        right.~shared_ptr_fast();
+      }
       else v.~T();
     }
   };
@@ -97,7 +91,7 @@ public:
     if(!nd)return os;
     auto dfs=[&](auto self,np nd)->void {
       if(nd->sz==std::size_t(1))os<<nd->v;
-      else self(self,nd->i.left),self(self,nd->i.right);
+      else self(self,nd->left),self(self,nd->right);
     };
     dfs(dfs,nd);
     return os;

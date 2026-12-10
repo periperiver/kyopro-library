@@ -20,7 +20,7 @@ private:
     bool empty()const{return !root;}
     static node* delete_step_l(node *nd,const Point<T>&p){
       while(nd->left){
-        nd->left=right_most<node,false>(nd->left);
+        nd->left=right_most<node*,false>(nd->left);
         node *lnd=nd->left;
         if(cross(lnd->p,nd->p,p)<0){
           nd->left=nullptr;
@@ -33,7 +33,7 @@ private:
     }
     static node* delete_step_r(node *nd,const Point<T>&p){
       while(nd->right){
-        nd->right=left_most<node,false>(nd->right);
+        nd->right=left_most<node*,false>(nd->right);
         node *rnd=nd->right;
         if(cross(p,nd->p,rnd->p)<0){
           nd->right=nullptr;
@@ -65,7 +65,7 @@ private:
             root->ptr=rnd;
             return;
           }
-          else lnd=right_most<node,false>(lnd);
+          else lnd=right_most<node*,false>(lnd);
         }
         else{
           rnd=root->right;
@@ -78,7 +78,7 @@ private:
             lnd->ptr=root;
             return;
           }
-          else rnd=left_most<node,false>(rnd);
+          else rnd=left_most<node*,false>(rnd);
         }
         if(cross(lnd->p,p,rnd->p)<0){
           root=rnd;

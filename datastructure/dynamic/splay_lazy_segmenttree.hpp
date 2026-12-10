@@ -141,7 +141,7 @@ private:
       mnd->update();
       nd->update();
     }
-    lnd=right_most<node,false>(lnd);
+    lnd=right_most<node*,false>(lnd);
     lnd->right=nd;
     lnd->update();
     return lnd;

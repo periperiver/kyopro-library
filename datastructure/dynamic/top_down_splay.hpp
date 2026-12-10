@@ -4,7 +4,7 @@
 template<bbst::np T,typename Func>
 [[nodiscard]]T top_down_splay(T root,const Func&f){
   static_assert(!has_update<T>);
-  static_assert(std::is_convertible_v<Func,std::function<int(T*)>>);
+  static_assert(std::is_convertible_v<Func,std::function<int(T)>>);
   static_assert(std::is_pointer_v<T>);
   bbst::element_type<T> nil;
   T lnd=&nil,rnd=&nil;

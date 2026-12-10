@@ -208,7 +208,7 @@ template<bbst::np T>
 [[nodiscard]]T get_k(T nd,decltype(bbst::element_type<T>::sz)k){
   while(true){
     if constexpr(has_push<T>)nd->push();
-    decltype(T::sz) lsz=nd->left?nd->left->sz:0;
+    decltype(bbst::element_type<T>::sz) lsz=nd->left?nd->left->sz:0;
     if(lsz==k)break;
     else if(k<lsz)nd=nd->left;
     else{

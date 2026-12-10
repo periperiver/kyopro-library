@@ -10,14 +10,6 @@ template<typename node,std::size_t alpha=4>
 struct PersistentWeightBalancedTree{
 private:
   using np=typename node::np;
-  static constexpr np get_left(np nd){
-    if constexpr(requires(){node::get_left(nd);})return node::get_left(nd);
-    else return nd->left;
-  }
-  static constexpr np get_right(np nd){
-    if constexpr(requires(){node::get_right(nd);})return node::get_right(nd);
-    else return nd->right;
-  }
   static constexpr bool is_balanced(std::size_t lsz,std::size_t rsz){return std::min(lsz,rsz)>=(lsz+rsz)/alpha;}
   static np merge_rec(np lnd,np rnd){
     if(!lnd)return rnd;
@@ -27,7 +19,7 @@ private:
       auto [x,y]=node::push(lnd);
       y=merge_rec(y,rnd);
       if(is_balanced(x->sz,y->sz))return node::update(x,y);
-      if(is_balanced(x->sz,get_left(y)->sz)&&is_balanced(x->sz+get_left(y)->sz,get_right(y)->sz)){
+      if(is_balanced(x->sz,y->left->sz)&&is_balanced(x->sz+y->left->sz,y->right->sz)){
         auto [y1,y2]=node::push(y);
         return node::update(node::update(x,y1),y2);
       }
@@ -39,7 +31,7 @@ private:
       auto [x,y]=node::push(rnd);
       x=merge_rec(lnd,x);
       if(is_balanced(x->sz,y->sz))return node::update(x,y);
-      if(is_balanced(get_right(x)->sz,y->sz)&&is_balanced(get_left(x)->sz,get_right(x)->sz+y->sz)){
+      if(is_balanced(x->right->sz,y->sz)&&is_balanced(x->left->sz,x->right->sz+y->sz)){
         auto [x1,x2]=node::push(x);
         return node::update(x1,node::update(x2,y));
       }
@@ -53,7 +45,7 @@ private:
     if(k==0)return std::make_pair(nullptr,nd);
     if(k==nd->sz)return std::make_pair(nd,nullptr);
     np x,y;
-    if(k<get_left(nd)->sz){
+    if(k<nd->left->sz){
       if constexpr(need==3)std::tie(x,y)=node::push(nd);
       else std::tie(x,y)=node::template push<need|1>(nd);
       auto [lnd,rnd]=split_rec<need>(x,k);
@@ -64,7 +56,7 @@ private:
     else{
       if constexpr(need==3)std::tie(x,y)=node::push(nd);
       else std::tie(x,y)=node::template push<need|2>(nd);
-      auto [lnd,rnd]=split_rec<need>(y,k-get_left(nd)->sz);
+      auto [lnd,rnd]=split_rec<need>(y,k-nd->left->sz);
       if constexpr(need==1)return std::make_pair(merge_rec(x,lnd),nullptr);
       if constexpr(need==2)return std::make_pair(nullptr,rnd);
       return std::make_pair(merge_rec(x,lnd),rnd);
@@ -72,7 +64,7 @@ private:
   }
   template<typename T>
   static np set_rec(np nd,std::size_t k,T v){
-    if(!get_left(nd))return node::single(v);
+    if(!nd->left)return node::single(v);
     auto [lnd,rnd]=node::push(nd);
     if(k<lnd->sz)lnd=set_rec(lnd,k,v);
     else rnd=set_rec(rnd,k-lnd->sz,v);
@@ -135,7 +127,7 @@ public:
   np get(std::size_t k)const{
     assert(root&&k<root->sz);
     np nd=root;
-    while(get_left(nd)){
+    while(nd->left){
       auto [lnd,rnd]=node::push(nd);
       if(k<lnd->sz)nd=lnd;
       else k-=lnd->sz,nd=rnd;
