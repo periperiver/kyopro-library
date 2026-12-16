@@ -120,6 +120,16 @@ public:
     this->v--;
     return res;
   }
+  constexpr modint operator++(){
+    this->v++;
+    if(this->v==umod)this->v=0;
+    return *this;
+  }
+  constexpr modint operator--(){
+    if(this->v==0)this->v=umod;
+    this->v--;
+    return *this;
+  }
   template<std::integral U>
   constexpr modint pow(U k)const{
     if constexpr(std::is_signed_v<U>){
