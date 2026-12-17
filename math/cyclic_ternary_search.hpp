@@ -8,7 +8,7 @@ std::pair<int,decltype(std::declval<Func>()(0))>cyclic_ternary_search(int n,cons
   T val=f(0);
   while(r-l>2){
     int l2=(l+m)/2,r2=(m+r+1)/2;
-    T lv=f(l2>=n?l2-n:l2),rv=f(r2>=n?r2-n:r2);
+    T lv=f(l2>=n?l2-n:l2),rv=f(r2>=n?(r2>=n*2?r2-n*2:r2-n):r2);
     if(lv<val){
       val=lv;
       r=m;
