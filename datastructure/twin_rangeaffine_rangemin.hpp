@@ -38,6 +38,9 @@ private:
   std::vector<Affine>lazy;
   std::vector<int>ch_size;
   std::vector<int>buf,ch_buf;
+  static constexpr int bucket_size(int n){
+    return std::max<int>(1,std::sqrt(n*std::log2(n)));
+  }
   static constexpr bool is_convex(Point<T>a,Point<T>b,Point<T>c){
     b-=a,c-=a;
     return T2(b.x)*T2(c.y)>T2(b.y)*T2(c.x);
@@ -85,10 +88,10 @@ private:
   }
 public:
   TwinRangeAffineRangeMin(){}
-  explicit TwinRangeAffineRangeMin(int n):n(n),m(std::sqrt(n)),idx((n+m-1)/m*m),dat((n+m-1)/m*m),lazy((n+m-1)/m),ch_size((n+m-1)/m),buf(m),ch_buf(m*2){
+  explicit TwinRangeAffineRangeMin(int n):n(n),m(bucket_size(n)),idx((n+m-1)/m*m),dat((n+m-1)/m*m),lazy((n+m-1)/m),ch_size((n+m-1)/m),buf(m),ch_buf(m*2){
     for(int i=0;i<(n+m-1)/m;i++)build(i);
   }
-  explicit TwinRangeAffineRangeMin(std::vector<Point<T>>init):n(init.size()),m(std::sqrt(n)),idx((n+m-1)/m*m),dat((n+m-1)/m*m),lazy((n+m-1)/m),ch_size((n+m-1)/m),buf(m),ch_buf(m*2){
+  explicit TwinRangeAffineRangeMin(std::vector<Point<T>>init):n(init.size()),m(bucket_size(n)),idx((n+m-1)/m*m),dat((n+m-1)/m*m),lazy((n+m-1)/m),ch_size((n+m-1)/m),buf(m),ch_buf(m*2){
     std::copy(init.begin(),init.end(),dat.begin());
     for(int i=0;i<(n+m-1)/m;i++)build(i);
   }
