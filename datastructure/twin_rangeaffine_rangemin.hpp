@@ -39,7 +39,7 @@ private:
   std::vector<int>ch_size;
   std::vector<int>buf,ch_buf;
   static constexpr int bucket_size(int n){
-    return std::max<int>(1,std::sqrt(n*std::log2(n)));
+    return std::max<int>(1,std::sqrt(n)/2);
   }
   static constexpr bool is_convex(Point<T>a,Point<T>b,Point<T>c){
     b-=a,c-=a;
