@@ -79,20 +79,21 @@ private:
     bool flag;
     node():rect(),split(),val(M::M1::e()),lazy(M::M2::e()),flag(false){}
   };
+  static constexpr int block_size=8;
   struct Block{
-    std::array<std::pair<I,I>,8>xy;
-    std::array<S,8>dat;
+    std::array<std::pair<I,I>,block_size>xy;
+    std::array<S,block_size>dat;
     inline void propagate(const F&f){
-      for(int i=0;i<8;i++)dat[i]=M::act(dat[i],f);
+      for(int i=0;i<block_size;i++)dat[i]=M::act(dat[i],f);
     }
     template<int mask>
     inline void apply(const Rectangle&r,const F&f){
-      for(int i=0;i<8;i++)if(r.template contains<mask>(xy[i]))dat[i]=M::act(dat[i],f);
+      for(int i=0;i<block_size;i++)if(r.template contains<mask>(xy[i]))dat[i]=M::act(dat[i],f);
     }
     template<int mask>
     inline S prod(const Rectangle&r){
       S res=M::M1::e();
-      for(int i=0;i<8;i++)if(r.template contains<mask>(xy[i]))res=M::M1::op(res,dat[i]);
+      for(int i=0;i<block_size;i++)if(r.template contains<mask>(xy[i]))res=M::M1::op(res,dat[i]);
       return res;
     }
     Block():xy{},dat{M::M1::e()}{}
@@ -156,7 +157,7 @@ private:
         }
         block[id-z].template apply<mask>(r,f);
         dat[id].val=M::M1::e();
-        for(int i=0;i<8;i++)dat[id].val=M::M1::op(dat[id].val,block[id-z].dat[i]);
+        for(int i=0;i<block_size;i++)dat[id].val=M::M1::op(dat[id].val,block[id-z].dat[i]);
       }
       else{
         push(id);
@@ -178,7 +179,7 @@ private:
   inline int gety(I y)const{return std::lower_bound(yz.begin(),yz.end(),std::make_pair(y,0))-yz.begin();}
 public:
   kdTree(){}
-  kdTree(std::vector<std::tuple<I,I,S>>init):n(init.size()),z(ceil_pow2((n+7)/8)),log2n(msb(z)),xz(n),yz(n),dat(z*2),pos(n),block(z*8){
+  kdTree(std::vector<std::tuple<I,I,S>>init):n(init.size()),z(ceil_pow2((n+block_size-1)/block_size)),log2n(msb(z)),xz(n),yz(n),dat(z*2),pos(n),block(z){
     for(int i=0;i<n;i++){
       const auto&[x,y,v]=init[i];
       xz[i]=std::make_pair(x,i);
@@ -250,7 +251,7 @@ public:
     dat[p+z].flag=false;
     block[p].dat[j]=v;
     dat[p+z].val=M::M1::e();
-    for(int i=0;i<8;i++)dat[p+z].val=M::M1::op(dat[p+z].val,block[p].dat[i]);
+    for(int i=0;i<block_size;i++)dat[p+z].val=M::M1::op(dat[p+z].val,block[p].dat[i]);
     p+=z;
     while(p>>=1)update(p);
   }
