@@ -161,13 +161,13 @@ private:
       else{
         push(id);
         if constexpr(splitx){
-          if(r.rx<=dat[id*2+1].rect.lx)apply_rec<0,mask>(id*2,r,f);
-          else if(dat[id*2].rect.rx<=r.lx)apply_rec<0,mask>(id*2+1,r,f);
+          if(r.rx<dat[id*2+1].rect.lx)apply_rec<0,mask>(id*2,r,f);
+          else if(dat[id*2].rect.rx<r.lx)apply_rec<0,mask>(id*2+1,r,f);
           else apply_rec<0,mask|2>(id*2,r,f),apply_rec<0,mask|1>(id*2+1,r,f);
         }
         else{
-          if(r.ry<=dat[id*2+1].rect.ly)apply_rec<1,mask>(id*2,r,f);
-          else if(dat[id*2].rect.ry<=r.ly)apply_rec<1,mask>(id*2+1,r,f);
+          if(r.ry<dat[id*2+1].rect.ly)apply_rec<1,mask>(id*2,r,f);
+          else if(dat[id*2].rect.ry<r.ly)apply_rec<1,mask>(id*2+1,r,f);
           else apply_rec<1,mask|8>(id*2,r,f),apply_rec<1,mask|4>(id*2+1,r,f);
         }
         update(id);
