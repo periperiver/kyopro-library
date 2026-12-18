@@ -5,6 +5,7 @@
 #include<tuple>
 #include<cassert>
 #include<algorithm>
+#include<numeric>
 #include "../math/util.hpp"
 template<typename I,typename M>
 struct kdTree{
@@ -36,48 +37,47 @@ private:
     }
     template<int mask>
     constexpr bool disjoint(const Rectangle&r)const{;
-      if constexpr(mask==0)return rx<=r.lx||r.rx<=lx||ry<=r.ly||r.ry<=ly;
-      else if constexpr(mask==1)return r.rx<=lx||ry<=r.ly||r.ry<=ly;
-      else if constexpr(mask==2)return rx<=r.lx||ry<=r.ly||r.ry<=ly;
-      else if constexpr(mask==3)return ry<=r.ly||r.ry<=ly;
-      else if constexpr(mask==4)return rx<=r.lx||r.rx<=lx||r.ry<=ly;
-      else if constexpr(mask==5)return r.rx<=lx||r.ry<=ly;
-      else if constexpr(mask==6)return rx<=r.lx||r.ry<=ly;
-      else if constexpr(mask==7)return r.ry<=ly;
-      else if constexpr(mask==8)return rx<=r.lx||r.rx<=lx||ry<=r.ly;
-      else if constexpr(mask==9)return r.rx<=lx||ry<=r.ly;
-      else if constexpr(mask==10)return rx<=r.lx||ry<=r.ly;
-      else if constexpr(mask==11)return ry<=r.ly;
-      else if constexpr(mask==12)return rx<=r.lx||r.rx<=lx;
-      else if constexpr(mask==13)return r.rx<=lx;
-      else if constexpr(mask==14)return rx<=r.lx;
+      if constexpr(mask==0)return rx<r.lx||r.rx<lx||ry<r.ly||r.ry<ly;
+      else if constexpr(mask==1)return r.rx<lx||ry<r.ly||r.ry<ly;
+      else if constexpr(mask==2)return rx<r.lx||ry<r.ly||r.ry<ly;
+      else if constexpr(mask==3)return ry<r.ly||r.ry<ly;
+      else if constexpr(mask==4)return rx<r.lx||r.rx<lx||r.ry<ly;
+      else if constexpr(mask==5)return r.rx<lx||r.ry<ly;
+      else if constexpr(mask==6)return rx<r.lx||r.ry<ly;
+      else if constexpr(mask==7)return r.ry<ly;
+      else if constexpr(mask==8)return rx<r.lx||r.rx<lx||ry<r.ly;
+      else if constexpr(mask==9)return r.rx<lx||ry<r.ly;
+      else if constexpr(mask==10)return rx<r.lx||ry<r.ly;
+      else if constexpr(mask==11)return ry<r.ly;
+      else if constexpr(mask==12)return rx<r.lx||r.rx<lx;
+      else if constexpr(mask==13)return r.rx<lx;
+      else if constexpr(mask==14)return rx<r.lx;
     }
     template<int mask>
     constexpr bool contains(const std::pair<I,I>&xy)const{
-      if constexpr(mask==0)return lx<=xy.first&&xy.first<rx&&ly<=xy.second&&xy.second<ry;
-      else if constexpr(mask==1)return xy.first<rx&&ly<=xy.second&&xy.second<ry;
-      else if constexpr(mask==2)return lx<=xy.first&&ly<=xy.second&&xy.second<ry;
-      else if constexpr(mask==3)return ly<=xy.second&&xy.second<ry;
-      else if constexpr(mask==4)return lx<=xy.first&&xy.first<rx&&xy.second<ry;
-      else if constexpr(mask==5)return xy.first<rx&&xy.second<ry;
-      else if constexpr(mask==6)return lx<=xy.first&&xy.second<ry;
-      else if constexpr(mask==7)return xy.second<ry;
-      else if constexpr(mask==8)return lx<=xy.first&&xy.first<rx&&ly<=xy.second;
-      else if constexpr(mask==9)return xy.first<rx&&ly<=xy.second;
+      if constexpr(mask==0)return lx<=xy.first&&xy.first<=rx&&ly<=xy.second&&xy.second<=ry;
+      else if constexpr(mask==1)return xy.first<=rx&&ly<=xy.second&&xy.second<=ry;
+      else if constexpr(mask==2)return lx<=xy.first&&ly<=xy.second&&xy.second<=ry;
+      else if constexpr(mask==3)return ly<=xy.second&&xy.second<=ry;
+      else if constexpr(mask==4)return lx<=xy.first&&xy.first<=rx&&xy.second<=ry;
+      else if constexpr(mask==5)return xy.first<=rx&&xy.second<=ry;
+      else if constexpr(mask==6)return lx<=xy.first&&xy.second<=ry;
+      else if constexpr(mask==7)return xy.second<=ry;
+      else if constexpr(mask==8)return lx<=xy.first&&xy.first<=rx&&ly<=xy.second;
+      else if constexpr(mask==9)return xy.first<=rx&&ly<=xy.second;
       else if constexpr(mask==10)return lx<=xy.first&&ly<=xy.second;
       else if constexpr(mask==11)return ly<=xy.second;
-      else if constexpr(mask==12)return lx<=xy.first&&xy.first<rx;
-      else if constexpr(mask==13)return xy.first<rx;
+      else if constexpr(mask==12)return lx<=xy.first&&xy.first<=rx;
+      else if constexpr(mask==13)return xy.first<=rx;
       else if constexpr(mask==14)return lx<=xy.first;
     }
   };
   struct node{
     Rectangle rect;
-    I split;
     S val;
     F lazy;
     bool flag;
-    node():rect(),split(),val(M::M1::e()),lazy(M::M2::e()),flag(false){}
+    node():rect(),val(M::M1::e()),lazy(M::M2::e()),flag(false){}
   };
   static constexpr int block_size=8;
   struct Block{
@@ -99,7 +99,6 @@ private:
     Block():xy{},dat{M::M1::e()}{}
   };
   int n,z,log2n;
-  std::vector<std::pair<I,int>>xz,yz;
   std::vector<node>dat;
   std::vector<std::pair<int,int>>pos;
   std::vector<Block>block;
@@ -131,13 +130,13 @@ private:
       else{
         push(id);
         if constexpr(splitx){
-          if(r.rx<=dat[id].split)return prod_rec<0,mask>(id*2,r);
-          else if(dat[id].split<=r.lx)return prod_rec<0,mask>(id*2+1,r);
+          if(r.rx<dat[id*2+1].rect.lx)return prod_rec<0,mask>(id*2,r);
+          else if(dat[id*2].rect.rx<r.lx)return prod_rec<0,mask>(id*2+1,r);
           else return M::M1::op(prod_rec<0,mask|2>(id*2,r),prod_rec<0,mask|1>(id*2+1,r));
         }
         else{
-          if(r.ry<=dat[id].split)return prod_rec<1,mask>(id*2,r);
-          else if(dat[id].split<=r.ly)return prod_rec<1,mask>(id*2+1,r);
+          if(r.ry<dat[id*2+1].rect.ly)return prod_rec<1,mask>(id*2,r);
+          else if(dat[id*2].rect.ry<r.ly)return prod_rec<1,mask>(id*2+1,r);
           else return M::M1::op(prod_rec<1,mask|8>(id*2,r),prod_rec<1,mask|4>(id*2+1,r));
         }
       }
@@ -162,55 +161,37 @@ private:
       else{
         push(id);
         if constexpr(splitx){
-          if(r.rx<=dat[id].split)apply_rec<0,mask>(id*2,r,f);
-          else if(dat[id].split<=r.lx)apply_rec<0,mask>(id*2+1,r,f);
+          if(r.rx<=dat[id*2+1].rect.lx)apply_rec<0,mask>(id*2,r,f);
+          else if(dat[id*2].rect.rx<=r.lx)apply_rec<0,mask>(id*2+1,r,f);
           else apply_rec<0,mask|2>(id*2,r,f),apply_rec<0,mask|1>(id*2+1,r,f);
         }
         else{
-          if(r.ry<=dat[id].split)apply_rec<1,mask>(id*2,r,f);
-          else if(dat[id].split<=r.ly)apply_rec<1,mask>(id*2+1,r,f);
+          if(r.ry<=dat[id*2+1].rect.ly)apply_rec<1,mask>(id*2,r,f);
+          else if(dat[id*2].rect.ry<=r.ly)apply_rec<1,mask>(id*2+1,r,f);
           else apply_rec<1,mask|8>(id*2,r,f),apply_rec<1,mask|4>(id*2+1,r,f);
         }
         update(id);
       }
     }
   }
-  inline int getx(I x)const{return std::lower_bound(xz.begin(),xz.end(),std::make_pair(x,0))-xz.begin();}
-  inline int gety(I y)const{return std::lower_bound(yz.begin(),yz.end(),std::make_pair(y,0))-yz.begin();}
 public:
   kdTree(){}
-  kdTree(std::vector<std::tuple<I,I,S>>init):n(init.size()),z(ceil_pow2((n+block_size-1)/block_size)),log2n(msb(z)),xz(n),yz(n),dat(z*2),pos(n),block(z){
-    for(int i=0;i<n;i++){
-      const auto&[x,y,v]=init[i];
-      xz[i]=std::make_pair(x,i);
-      yz[i]=std::make_pair(y,i);
-    }
-    std::sort(xz.begin(),xz.end()),std::sort(yz.begin(),yz.end());
-    std::vector<std::tuple<int,int,int>>idx(n);
-    for(int i=0;i<n;i++){
-      auto&[x,y,v]=init[i];
-      x=std::lower_bound(xz.begin(),xz.end(),std::make_pair(x,i))-xz.begin();
-      y=std::lower_bound(yz.begin(),yz.end(),std::make_pair(y,i))-yz.begin();
-      idx[i]=std::make_tuple(i,x,y);
-    }
+  kdTree(std::vector<std::tuple<I,I,S>>init):n(init.size()),z(ceil_pow2((n+block_size-1)/block_size)),log2n(msb(z)),dat(z*2),pos(n),block(z){
+    std::vector<int>idx(n);
+    std::iota(idx.begin(),idx.end(),0);
     std::vector<std::pair<int,int>>lr(z*2);
     lr[1]=std::make_pair(0,n);
     for(int i=1;i<z;i++){
       auto [l,r]=lr[i];
+      int m=(l+r)/2;
       if(msb(i)%2==0){
-        int m=(l+r)/2;
-        std::nth_element(idx.begin()+l,idx.begin()+m,idx.begin()+r,[&](const std::tuple<int,int,int>&lhs,const std::tuple<int,int,int>&rhs){return std::get<1>(lhs)<std::get<1>(rhs);});
-        lr[i*2]=std::make_pair(l,m);
-        lr[i*2+1]=std::make_pair(m,r);
-        dat[i].split=std::get<1>(idx[m]);
+        std::nth_element(idx.begin()+l,idx.begin()+m,idx.begin()+r,[&](int lhs,int rhs){return std::get<0>(init[lhs])<std::get<0>(init[rhs]);});
       }
       else{
-        int m=(l+r)/2;
-        std::nth_element(idx.begin()+l,idx.begin()+m,idx.begin()+r,[&](const std::tuple<int,int,int>&lhs,const std::tuple<int,int,int>&rhs){return std::get<2>(lhs)<std::get<2>(rhs);});
-        lr[i*2]=std::make_pair(l,m);
-        lr[i*2+1]=std::make_pair(m,r);
-        dat[i].split=std::get<2>(idx[m]);
+        std::nth_element(idx.begin()+l,idx.begin()+m,idx.begin()+r,[&](int lhs,int rhs){return std::get<1>(init[lhs])<std::get<1>(init[rhs]);});
       }
+      lr[i*2]=std::make_pair(l,m);
+      lr[i*2+1]=std::make_pair(m,r);
     }
     for(int i=z;i<z*2;i++){
       if(lr[i].first!=lr[i].second){
@@ -219,17 +200,17 @@ public:
         lx=ly=std::numeric_limits<I>::max();
         rx=ry=std::numeric_limits<I>::min();
         for(int j=0;j<len;j++){
-          auto [id,x,y]=idx[lr[i].first+j];
+          int id=idx[lr[i].first+j];
+          auto [x,y,v]=init[id];
           block[i-z].xy[j]=std::make_pair(x,y);
           block[i-z].dat[j]=std::get<2>(init[id]);
-          dat[i].val=M::M1::op(dat[i].val,std::get<2>(init[id]));
+          dat[i].val=M::M1::op(dat[i].val,v);
           pos[id]=std::make_pair(i-z,j);
           if(lx>x)lx=x;
           if(rx<x)rx=x;
           if(ly>y)ly=y;
           if(ry<y)ry=y;
         }
-        rx++,ry++;
       }
     }
     for(int i=z;--i;){
@@ -258,15 +239,13 @@ public:
   S prod(I lx,I rx,I ly,I ry){
     assert(lx<=rx);
     assert(ly<=ry);
-    lx=getx(lx),rx=getx(rx),ly=gety(ly),ry=gety(ry);
     if(lx==rx||ly==ry)return M::M1::e();
-    return prod_rec<1,0>(1,Rectangle(lx,rx,ly,ry));
+    return prod_rec<1,0>(1,Rectangle(lx,rx-1,ly,ry-1));
   }
   void apply(I lx,I rx,I ly,I ry,F f){
     assert(lx<=rx);
     assert(ly<=ry);
-    lx=getx(lx),rx=getx(rx),ly=gety(ly),ry=gety(ry);
-    if(lx<rx&&ly<ry)apply_rec<1,0>(1,Rectangle(lx,rx,ly,ry),f);
+    if(lx<rx&&ly<ry)apply_rec<1,0>(1,Rectangle(lx,rx-1,ly,ry-1),f);
   }
   S all_prod()const{return dat[1];}
 };
