@@ -185,10 +185,20 @@ public:
       auto [l,r]=lr[i];
       int m=(l+r)/2;
       if(msb(i)%2==0){
-        std::nth_element(idx.begin()+l,idx.begin()+m,idx.begin()+r,[&](int lhs,int rhs){return std::get<0>(init[lhs])<std::get<0>(init[rhs]);});
+        std::nth_element(idx.begin()+l,idx.begin()+m,idx.begin()+r,[&](int lhs,int rhs){
+          const auto&[x1,y1,v1]=init[lhs];
+          const auto&[x2,y2,v2]=init[rhs];
+          if(x1!=x2)return x1<x2;
+          else return y1<y2;
+        });
       }
       else{
-        std::nth_element(idx.begin()+l,idx.begin()+m,idx.begin()+r,[&](int lhs,int rhs){return std::get<1>(init[lhs])<std::get<1>(init[rhs]);});
+        std::nth_element(idx.begin()+l,idx.begin()+m,idx.begin()+r,[&](int lhs,int rhs){
+          const auto&[x1,y1,v1]=init[lhs];
+          const auto&[x2,y2,v2]=init[rhs];
+          if(y1!=y2)return y1<y2;
+          else return x1<x2;
+        });
       }
       lr[i*2]=std::make_pair(l,m);
       lr[i*2+1]=std::make_pair(m,r);
