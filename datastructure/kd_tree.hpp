@@ -80,20 +80,21 @@ private:
     node():rect(),val(M::M1::e()),lazy(M::M2::e()),flag(false){}
   };
   static constexpr int block_size=8;
+  static constexpr int inf=std::numeric_limits<I>::max();
   struct Block{
-    std::array<std::pair<I,I>,block_size>xy;
+    std::array<std::pair<I,I>,block_size+1>xy;
     std::array<S,block_size>dat;
     inline void propagate(const F&f){
-      for(int i=0;i<block_size;i++)dat[i]=M::act(dat[i],f);
+      for(int i=0;xy[i].first!=inf;i++)dat[i]=M::act(dat[i],f);
     }
     template<int mask>
     inline void apply(const Rectangle&r,const F&f){
-      for(int i=0;i<block_size;i++)if(r.template contains<mask>(xy[i]))dat[i]=M::act(dat[i],f);
+      for(int i=0;xy[i].first!=inf;i++)if(r.template contains<mask>(xy[i]))dat[i]=M::act(dat[i],f);
     }
     template<int mask>
     inline S prod(const Rectangle&r){
       S res=M::M1::e();
-      for(int i=0;i<block_size;i++)if(r.template contains<mask>(xy[i]))res=M::M1::op(res,dat[i]);
+      for(int i=0;xy[i].first!=inf;i++)if(r.template contains<mask>(xy[i]))res=M::M1::op(res,dat[i]);
       return res;
     }
     Block():xy{},dat{M::M1::e()}{}
@@ -204,8 +205,8 @@ public:
       lr[i*2+1]=std::make_pair(m,r);
     }
     for(int i=z;i<z*2;i++){
+      int len=lr[i].second-lr[i].first;
       if(lr[i].first!=lr[i].second){
-        int len=lr[i].second-lr[i].first;
         auto&[lx,rx,ly,ry]=dat[i].rect;
         lx=ly=std::numeric_limits<I>::max();
         rx=ry=std::numeric_limits<I>::min();
@@ -222,6 +223,7 @@ public:
           if(ry<y)ry=y;
         }
       }
+      block[i-z].xy[len].first=inf;
     }
     for(int i=z;--i;){
       update(i);
