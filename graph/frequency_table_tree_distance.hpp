@@ -191,17 +191,17 @@ std::vector<long long>frequency_table_tree_distance(Tree<T>t){
   for(int x:bfs)if(x==0||heavy[t.parent(x)]!=x){
     int d=dep[x]+1;
     if(d<10){
-      std::vector<int>buf(21);
-      auto C=buf.begin()+10;
+      std::vector<int>buf(d*2-1);
+      auto C=buf.begin()+d-1;
       for(int i=0,y=x;y!=-1;i++,y=heavy[y]){
-        for(int k=-10;k<=10;k++)if(C[k]){
+        for(int k=-(d-1);k<=d-1;k++)if(C[k]){
           res[i+k]+=C[k]*2;
         }
         C[-i]++;
         f[x][i]++;
         for(const Edge<T>&e:t[y]){
           for(int j=0;j<f[e.to].size();j++){
-            for(int k=-10;k<=10;k++)if(C[k]){
+            for(int k=-(d-1);k<=d-1;k++)if(C[k]){
               int cnt=f[e.to][j]*C[k];
               res[i+j+1+k]+=cnt*2;
             }

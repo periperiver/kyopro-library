@@ -1,10 +1,17 @@
 #define PROBLEM "https://judge.yosupo.jp/problem/frequency_table_of_tree_distance"
+#include "convolution/ntt_simd.hpp"
 #include "graph/frequency_table_tree_distance.hpp"
+#include "fastio.hpp"
 int main(){
   int n;
-  std::cin>>n;
+  rd(n);
   Tree t(n);
-  t.read<0,0>();
+  for(int i=0;i<n-1;i++){
+    int u,v;
+    rd(u),rd(v);
+    t.add_edge(u,v);
+  }
+  t.build();
   auto ans=frequency_table_tree_distance(t);
-  for(int i=1;i<n;i++)std::cout<<ans[i]<<" \n"[i+1==n];
+  for(int i=1;i<n;i++)wt(ans[i]),wt(" \n"[i+1==n]);
 }
