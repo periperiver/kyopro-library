@@ -19,55 +19,55 @@ private:
     Rectangle(I lx,I rx,I ly,I ry):lx(lx),rx(rx),ly(ly),ry(ry){}
     template<int mask>
     constexpr bool contains(const Rectangle&r)const{
-      if constexpr(mask==0)return r.lx<=lx&&rx<=r.rx&&r.ly<=ly&&ry<=r.ry;
-      else if constexpr(mask==1)return rx<=r.rx&&r.ly<=ly&&ry<=r.ry;
-      else if constexpr(mask==2)return r.lx<=lx&&r.ly<=ly&&ry<=r.ry;
-      else if constexpr(mask==3)return r.ly<=ly&&ry<=r.ry;
-      else if constexpr(mask==4)return r.lx<=lx&&rx<=r.rx&&ry<=r.ry;
-      else if constexpr(mask==5)return rx<=r.rx&&ry<=r.ry;
-      else if constexpr(mask==6)return r.lx<=lx&&ry<=r.ry;
+      if constexpr(mask==0)return r.lx<=lx&rx<=r.rx&r.ly<=ly&ry<=r.ry;
+      else if constexpr(mask==1)return rx<=r.rx&r.ly<=ly&ry<=r.ry;
+      else if constexpr(mask==2)return r.lx<=lx&r.ly<=ly&ry<=r.ry;
+      else if constexpr(mask==3)return r.ly<=ly&ry<=r.ry;
+      else if constexpr(mask==4)return r.lx<=lx&rx<=r.rx&ry<=r.ry;
+      else if constexpr(mask==5)return rx<=r.rx&ry<=r.ry;
+      else if constexpr(mask==6)return r.lx<=lx&ry<=r.ry;
       else if constexpr(mask==7)return ry<=r.ry;
-      else if constexpr(mask==8)return r.lx<=lx&&rx<=r.rx&&r.ly<=ly;
-      else if constexpr(mask==9)return rx<=r.rx&&r.ly<=ly;
-      else if constexpr(mask==10)return r.lx<=lx&&r.ly<=ly;
+      else if constexpr(mask==8)return r.lx<=lx&rx<=r.rx&r.ly<=ly;
+      else if constexpr(mask==9)return rx<=r.rx&r.ly<=ly;
+      else if constexpr(mask==10)return r.lx<=lx&r.ly<=ly;
       else if constexpr(mask==11)return r.ly<=ly;
-      else if constexpr(mask==12)return r.lx<=lx&&rx<=r.rx;
+      else if constexpr(mask==12)return r.lx<=lx&rx<=r.rx;
       else if constexpr(mask==13)return rx<=r.rx;
       else if constexpr(mask==14)return r.lx<=lx;
     }
     template<int mask>
     constexpr bool disjoint(const Rectangle&r)const{;
-      if constexpr(mask==0)return rx<r.lx||r.rx<lx||ry<r.ly||r.ry<ly;
-      else if constexpr(mask==1)return r.rx<lx||ry<r.ly||r.ry<ly;
-      else if constexpr(mask==2)return rx<r.lx||ry<r.ly||r.ry<ly;
-      else if constexpr(mask==3)return ry<r.ly||r.ry<ly;
-      else if constexpr(mask==4)return rx<r.lx||r.rx<lx||r.ry<ly;
-      else if constexpr(mask==5)return r.rx<lx||r.ry<ly;
-      else if constexpr(mask==6)return rx<r.lx||r.ry<ly;
+      if constexpr(mask==0)return rx<r.lx|r.rx<lx|ry<r.ly|r.ry<ly;
+      else if constexpr(mask==1)return r.rx<lx|ry<r.ly|r.ry<ly;
+      else if constexpr(mask==2)return rx<r.lx|ry<r.ly|r.ry<ly;
+      else if constexpr(mask==3)return ry<r.ly|r.ry<ly;
+      else if constexpr(mask==4)return rx<r.lx|r.rx<lx|r.ry<ly;
+      else if constexpr(mask==5)return r.rx<lx|r.ry<ly;
+      else if constexpr(mask==6)return rx<r.lx|r.ry<ly;
       else if constexpr(mask==7)return r.ry<ly;
-      else if constexpr(mask==8)return rx<r.lx||r.rx<lx||ry<r.ly;
-      else if constexpr(mask==9)return r.rx<lx||ry<r.ly;
-      else if constexpr(mask==10)return rx<r.lx||ry<r.ly;
+      else if constexpr(mask==8)return rx<r.lx|r.rx<lx|ry<r.ly;
+      else if constexpr(mask==9)return r.rx<lx|ry<r.ly;
+      else if constexpr(mask==10)return rx<r.lx|ry<r.ly;
       else if constexpr(mask==11)return ry<r.ly;
-      else if constexpr(mask==12)return rx<r.lx||r.rx<lx;
+      else if constexpr(mask==12)return rx<r.lx|r.rx<lx;
       else if constexpr(mask==13)return r.rx<lx;
       else if constexpr(mask==14)return rx<r.lx;
     }
     template<int mask>
     constexpr bool contains(const std::pair<I,I>&xy)const{
-      if constexpr(mask==0)return lx<=xy.first&&xy.first<=rx&&ly<=xy.second&&xy.second<=ry;
-      else if constexpr(mask==1)return xy.first<=rx&&ly<=xy.second&&xy.second<=ry;
-      else if constexpr(mask==2)return lx<=xy.first&&ly<=xy.second&&xy.second<=ry;
-      else if constexpr(mask==3)return ly<=xy.second&&xy.second<=ry;
-      else if constexpr(mask==4)return lx<=xy.first&&xy.first<=rx&&xy.second<=ry;
-      else if constexpr(mask==5)return xy.first<=rx&&xy.second<=ry;
-      else if constexpr(mask==6)return lx<=xy.first&&xy.second<=ry;
+      if constexpr(mask==0)return lx<=xy.first&xy.first<=rx&ly<=xy.second&xy.second<=ry;
+      else if constexpr(mask==1)return xy.first<=rx&ly<=xy.second&xy.second<=ry;
+      else if constexpr(mask==2)return lx<=xy.first&ly<=xy.second&xy.second<=ry;
+      else if constexpr(mask==3)return ly<=xy.second&xy.second<=ry;
+      else if constexpr(mask==4)return lx<=xy.first&xy.first<=rx&xy.second<=ry;
+      else if constexpr(mask==5)return xy.first<=rx&xy.second<=ry;
+      else if constexpr(mask==6)return lx<=xy.first&xy.second<=ry;
       else if constexpr(mask==7)return xy.second<=ry;
-      else if constexpr(mask==8)return lx<=xy.first&&xy.first<=rx&&ly<=xy.second;
-      else if constexpr(mask==9)return xy.first<=rx&&ly<=xy.second;
-      else if constexpr(mask==10)return lx<=xy.first&&ly<=xy.second;
+      else if constexpr(mask==8)return lx<=xy.first&xy.first<=rx&ly<=xy.second;
+      else if constexpr(mask==9)return xy.first<=rx&ly<=xy.second;
+      else if constexpr(mask==10)return lx<=xy.first&ly<=xy.second;
       else if constexpr(mask==11)return ly<=xy.second;
-      else if constexpr(mask==12)return lx<=xy.first&&xy.first<=rx;
+      else if constexpr(mask==12)return lx<=xy.first&xy.first<=rx;
       else if constexpr(mask==13)return xy.first<=rx;
       else if constexpr(mask==14)return lx<=xy.first;
     }
@@ -87,7 +87,7 @@ private:
   static constexpr int block_size=8;
   static constexpr int inf=std::numeric_limits<I>::max();
   struct Block{
-    std::array<std::pair<I,I>,block_size+1>xy;
+    std::array<std::pair<I,I>,block_size>xy;
     std::array<S,block_size>dat;
     unsigned active;
     inline void propagate(const F&f){
@@ -299,7 +299,7 @@ public:
   }
   void deactivate(int i){
     auto [p,j]=pos[i];
-    if(block[p]>>j&1){
+    if(block[p].active>>j&1){
       for(int j=log2n;j>=1;j--)push((p+z)>>j);
       block[p].propagate(dat[p+z].lazy);
       dat[p+z].lazy=M::M2::e();
