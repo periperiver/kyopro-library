@@ -159,9 +159,12 @@ private:
       if(dat[id].rect.template contains<mask>(r))return dat[id].val;
       if(dat[id].rect.template disjoint<mask>(r))return M::M1::e();
       if(id>=z){
-        S res=block[id-z].template prod<mask>(r);
-        if(dat[id].flag)res=act(res,dat[id].lazy,dat[id].sz);
-        return res;
+        if(dat[id].flag){
+          block[id-z].propagate(dat[id].lazy);
+          dat[id].lazy=M::M2::e();
+          dat[id].flag=false;
+        }
+        return block[id-z].template prod<mask>(r);
       }
       else{
         push(id);
@@ -191,8 +194,7 @@ private:
           dat[id].flag=false;
         }
         block[id-z].template apply<mask>(r,f);
-        dat[id].val=M::M1::e();
-        for(int i=0;i<block_size;i++)dat[id].val=M::M1::op(dat[id].val,block[id-z].dat[i]);
+        dat[id].val=block[id-z].all_prod();
       }
       else{
         push(id);
@@ -269,11 +271,13 @@ public:
       update(i);
       if(lr[i].first+1==lr[i].second){
         dat[i].rect=dat[i*2+1].rect;
+        dat[i].sz=dat[i*2+1].sz;
         continue;
       }
       const auto&[lx1,rx1,ly1,ry1]=dat[i*2].rect;
       const auto&[lx2,rx2,ly2,ry2]=dat[i*2+1].rect;
       dat[i].rect=Rectangle(std::min(lx1,lx2),std::max(rx1,rx2),std::min(ly1,ly2),std::max(ry1,ry2));
+      dat[i].sz=dat[i*2].sz+dat[i*2+1].sz;
     }
   }
   void set_activate(int i,S v){
@@ -287,8 +291,8 @@ public:
     dat[p+z].val=M::M1::e();
     block[p].active|=unsigned(1)<<j;
     dat[p+z].val=block[p].all_prod();
-    dat[p].sz++;
     p+=z;
+    dat[p].sz++;
     while(p>>=1){
       dat[p].sz++;
       update(p);
