@@ -10,30 +10,31 @@ struct Query{
 constexpr long long mod=998244353;
 struct Monoid{
   struct M1{
-    using S=std::pair<int,int>;
+    using S=int;
     static S op(S x,S y){
-      int s=x.first+y.first;
-      if(s>=mod)s-=mod;
-      return {s,x.second+y.second};
+      int res=x+y;
+      if(res>=mod)res-=mod;
+      return res;
     }
-    static S e(){return {0,0};}
+    static S e(){return 0;}
   };
   struct M2{
     using S=std::pair<int,int>;
     static S op(S x,S y){return {(long long)x.first*y.first%mod,((long long)x.second*y.first+y.second)%mod};}
     static S e(){return {1,0};}
   };
-  static M1::S act(M1::S x,M2::S f){return {((long long)x.first*f.first+(long long)x.second*f.second)%mod,x.second};}
+  static M1::S act(M1::S x,M2::S f,int sz){return ((long long)x*f.first+(long long)sz*f.second)%mod;}
 };
 int main(){
   int n,q;
   rd(n),rd(q);
-  std::vector<std::tuple<int,int,std::pair<int,int>>>init(n);
+  std::vector<std::tuple<int,int,int>>init(n);
   std::vector<Query>query(q);
+  std::vector<bool>active(n,1);
   for(int i=0;i<n;i++){
     int x,y,z;
     rd(x),rd(y),rd(z);
-    init[i]={x,y,std::make_pair(z,1)};
+    init[i]={x,y,z};
   }
   for(int i=0;i<q;i++){
     int t;
@@ -41,7 +42,8 @@ int main(){
     if(t==0){
       int x,y,w;
       rd(x),rd(y),rd(w);
-      init.emplace_back(x,y,std::make_pair(0,0));
+      init.emplace_back(x,y,0);
+      active.push_back(0);
       query[i].t=0;
       query[i].a=w;
     }
@@ -66,17 +68,17 @@ int main(){
       query[i].a=a,query[i].b=b;
     }
   }
-  kdTree<int,Monoid>seg(init);
+  kdTree<int,Monoid>seg(init,active);
   int p=n;
   for(const Query&a:query){
     if(a.t==0){
-      seg.set(p++,std::make_pair(a.a,1));
+      seg.set_activate(p++,a.a);
     }
     else if(a.t==1){
-      seg.set(a.lx,std::make_pair(a.a,1));
+      seg.set(a.lx,a.a);
     }
     else if(a.t==2){
-      wt(seg.prod(a.lx,a.rx,a.ly,a.ry).first);
+      wt(seg.prod(a.lx,a.rx,a.ly,a.ry));
       wt('\n');
     }
     else{

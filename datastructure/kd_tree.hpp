@@ -72,39 +72,74 @@ private:
       else if constexpr(mask==14)return lx<=xy.first;
     }
   };
+  static constexpr S act(S x,F f,int sz){
+    if constexpr(requires(){M::act(x,f,sz);})return M::act(x,f,sz);
+    else return M::act(x,f);
+  }
   struct node{
     Rectangle rect;
     S val;
     F lazy;
     bool flag;
-    node():rect(),val(M::M1::e()),lazy(M::M2::e()),flag(false){}
+    int sz;
+    node():rect(),val(M::M1::e()),lazy(M::M2::e()),flag(false),sz(0){}
   };
   static constexpr int block_size=8;
   static constexpr int inf=std::numeric_limits<I>::max();
   struct Block{
     std::array<std::pair<I,I>,block_size+1>xy;
     std::array<S,block_size>dat;
+    unsigned active;
     inline void propagate(const F&f){
-      for(int i=0;xy[i].first!=inf;i++)dat[i]=M::act(dat[i],f);
+      int i=0;
+      unsigned m=active;
+      while(m){
+        if(m&1)dat[i]=act(dat[i],f,1);
+        i++;
+        m>>=1;
+      }
     }
     template<int mask>
     inline void apply(const Rectangle&r,const F&f){
-      for(int i=0;xy[i].first!=inf;i++)if(r.template contains<mask>(xy[i]))dat[i]=M::act(dat[i],f);
+      int i=0;
+      unsigned m=active;
+      while(m){
+        if((m&1)&&r.template contains<mask>(xy[i]))dat[i]=act(dat[i],f,1);
+        i++;
+        m>>=1;
+      }
     }
     template<int mask>
     inline S prod(const Rectangle&r){
       S res=M::M1::e();
-      for(int i=0;xy[i].first!=inf;i++)if(r.template contains<mask>(xy[i]))res=M::M1::op(res,dat[i]);
+      int i=0;
+      unsigned m=active;
+      while(m){
+        if((m&1)&&r.template contains<mask>(xy[i]))res=M::M1::op(res,dat[i]);
+        i++;
+        m>>=1;
+      }
       return res;
     }
-    Block():xy{},dat{M::M1::e()}{}
+    inline S all_prod()const{
+      S res=M::M1::e();
+      int i=0;
+      unsigned m=active;
+      while(m){
+        if(m&1)res=M::M1::op(res,dat[i]);
+        i++;
+        m>>=1;
+      }
+      return res;
+    }
+    Block():xy{},dat{M::M1::e()},active(0){}
   };
   int n,z,log2n;
   std::vector<node>dat;
   std::vector<std::pair<int,int>>pos;
   std::vector<Block>block;
   inline void propagate(int i,F f){
-    dat[i].val=M::act(dat[i].val,f);
+    dat[i].val=act(dat[i].val,f,dat[i].sz);
     dat[i].lazy=M::M2::op(dat[i].lazy,f);
     dat[i].flag=true;
   }
@@ -125,7 +160,7 @@ private:
       if(dat[id].rect.template disjoint<mask>(r))return M::M1::e();
       if(id>=z){
         S res=block[id-z].template prod<mask>(r);
-        if(dat[id].flag)res=M::act(res,dat[id].lazy);
+        if(dat[id].flag)res=act(res,dat[id].lazy,dat[id].sz);
         return res;
       }
       else{
@@ -177,7 +212,8 @@ private:
   }
 public:
   kdTree(){}
-  kdTree(std::vector<std::tuple<I,I,S>>init):n(init.size()),z(ceil_pow2((n+block_size-1)/block_size)),log2n(msb(z)),dat(z*2),pos(n),block(z){
+  kdTree(std::vector<std::tuple<I,I,S>>init,std::vector<bool>active):n(init.size()),z(ceil_pow2((n+block_size-1)/block_size)),log2n(msb(z)),dat(z*2),pos(n),block(z){
+    assert(init.size()==active.size());
     std::vector<int>idx(n);
     std::iota(idx.begin(),idx.end(),0);
     std::vector<std::pair<int,int>>lr(z*2);
@@ -215,6 +251,10 @@ public:
           auto [x,y,v]=init[id];
           block[i-z].xy[j]=std::make_pair(x,y);
           block[i-z].dat[j]=std::get<2>(init[id]);
+          if(active[id]){
+            block[i-z].active|=unsigned(1)<<j;
+            dat[i].sz++;
+          }
           dat[i].val=M::M1::op(dat[i].val,v);
           pos[id]=std::make_pair(i-z,j);
           if(lx>x)lx=x;
@@ -236,6 +276,23 @@ public:
       dat[i].rect=Rectangle(std::min(lx1,lx2),std::max(rx1,rx2),std::min(ly1,ly2),std::max(ry1,ry2));
     }
   }
+  void set_activate(int i,S v){
+    auto [p,j]=pos[i];
+    if(block[p].active>>j&1)return set(i,v);
+    for(int j=log2n;j>=1;j--)push((p+z)>>j);
+    block[p].propagate(dat[p+z].lazy);
+    dat[p+z].lazy=M::M2::e();
+    dat[p+z].flag=false;
+    block[p].dat[j]=v;
+    dat[p+z].val=M::M1::e();
+    block[p].active|=unsigned(1)<<j;
+    dat[p+z].val=block[p].all_prod();
+    p+=z;
+    while(p>>=1){
+      dat[p].sz++;
+      update(p);
+    }
+  }
   void set(int i,S v){
     auto [p,j]=pos[i];
     for(int j=log2n;j>=1;j--)push((p+z)>>j);
@@ -243,8 +300,7 @@ public:
     dat[p+z].lazy=M::M2::e();
     dat[p+z].flag=false;
     block[p].dat[j]=v;
-    dat[p+z].val=M::M1::e();
-    for(int i=0;i<block_size;i++)dat[p+z].val=M::M1::op(dat[p+z].val,block[p].dat[i]);
+    dat[p+z].val=block[p].all_prod();
     p+=z;
     while(p>>=1)update(p);
   }
