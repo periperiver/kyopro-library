@@ -122,14 +122,9 @@ private:
       return res;
     }
     inline S all_prod()const{
-      S a=M::M1::e(),b=M::M1::e(),c=M::M1::e(),d=M::M1::e();
-      for(int i=0;i<block_size;i+=4){
-        a=M::M1::op(a,dat[i]);
-        b=M::M1::op(b,dat[i+1]);
-        c=M::M1::op(c,dat[i+2]);
-        d=M::M1::op(d,dat[i+3]);
-      }
-      return M::M1::op(M::M1::op(a,b),M::M1::op(c,d));
+      S res=M::M1::e();
+      for(int i=0;i<block_size;i++)res=M::M1::op(res,dat[i]);
+      return res;
     }
     Block():xy{},dat{M::M1::e()},active(0){}
   };
