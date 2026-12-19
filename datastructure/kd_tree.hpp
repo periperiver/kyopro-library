@@ -287,6 +287,7 @@ public:
     dat[p+z].val=M::M1::e();
     block[p].active|=unsigned(1)<<j;
     dat[p+z].val=block[p].all_prod();
+    dat[p].sz++;
     p+=z;
     while(p>>=1){
       dat[p].sz++;
