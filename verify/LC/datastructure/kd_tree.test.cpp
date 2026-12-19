@@ -72,7 +72,7 @@ int main(){
   int p=n;
   for(const Query&a:query){
     if(a.t==0){
-      seg.set_activate(p++,a.a);
+      seg.set(p++,a.a);
     }
     else if(a.t==1){
       seg.set(a.lx,a.a);

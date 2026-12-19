@@ -280,24 +280,6 @@ public:
       dat[i].sz=dat[i*2].sz+dat[i*2+1].sz;
     }
   }
-  void set_activate(int i,S v){
-    auto [p,j]=pos[i];
-    if(block[p].active>>j&1)return set(i,v);
-    for(int j=log2n;j>=1;j--)push((p+z)>>j);
-    block[p].propagate(dat[p+z].lazy);
-    dat[p+z].lazy=M::M2::e();
-    dat[p+z].flag=false;
-    block[p].dat[j]=v;
-    dat[p+z].val=M::M1::e();
-    block[p].active|=unsigned(1)<<j;
-    dat[p+z].val=block[p].all_prod();
-    p+=z;
-    dat[p].sz++;
-    while(p>>=1){
-      dat[p].sz++;
-      update(p);
-    }
-  }
   void set(int i,S v){
     auto [p,j]=pos[i];
     for(int j=log2n;j>=1;j--)push((p+z)>>j);
@@ -305,9 +287,22 @@ public:
     dat[p+z].lazy=M::M2::e();
     dat[p+z].flag=false;
     block[p].dat[j]=v;
-    dat[p+z].val=block[p].all_prod();
-    p+=z;
-    while(p>>=1)update(p);
+    dat[p+z].val=M::M1::e();
+    if(block[p].active>>j&1){
+      dat[p+z].val=block[p].all_prod();
+      p+=z;
+      while(p>>=1)update(p);
+    }
+    else{
+      block[p].active|=unsigned(1)<<j;
+      dat[p+z].val=block[p].all_prod();
+      p+=z;
+      dat[p].sz++;
+      while(p>>=1){
+        dat[p].sz++;
+        update(p);
+      }
+    }
   }
   S prod(I lx,I rx,I ly,I ry){
     assert(lx<=rx);
