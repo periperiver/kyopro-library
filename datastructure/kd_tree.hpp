@@ -123,13 +123,7 @@ private:
     }
     inline S all_prod()const{
       S res=M::M1::e();
-      int i=0;
-      unsigned m=active;
-      while(m){
-        if(m&1)res=M::M1::op(res,dat[i]);
-        i++;
-        m>>=1;
-      }
+      for(int i=0;i<block_size;i++)res=M::M1::op(res,dat[i]);
       return res;
     }
     Block():xy{},dat{M::M1::e()},active(0){}
@@ -287,7 +281,6 @@ public:
     dat[p+z].lazy=M::M2::e();
     dat[p+z].flag=false;
     block[p].dat[j]=v;
-    dat[p+z].val=M::M1::e();
     if(block[p].active>>j&1){
       dat[p+z].val=block[p].all_prod();
       p+=z;
@@ -300,6 +293,24 @@ public:
       dat[p].sz++;
       while(p>>=1){
         dat[p].sz++;
+        update(p);
+      }
+    }
+  }
+  void deactivate(int i){
+    auto [p,j]=pos[i];
+    if(block[p]>>j&1){
+      for(int j=log2n;j>=1;j--)push((p+z)>>j);
+      block[p].propagate(dat[p+z].lazy);
+      dat[p+z].lazy=M::M2::e();
+      dat[p+z].flag=false;
+      block[p].active^=unsigned(1)<<j;
+      block[p].dat[j]=M::M1::e();
+      dat[p+z].val=block[p].all_prod();
+      p+=z;
+      dat[p].sz--;
+      while(p>>=1){
+        dat[p].sz--;
         update(p);
       }
     }
