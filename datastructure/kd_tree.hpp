@@ -259,7 +259,6 @@ public:
           if(ry<y)ry=y;
         }
       }
-      block[i-z].xy[len].first=inf;
     }
     for(int i=z;--i;){
       update(i);
