@@ -8,9 +8,9 @@ private:
   std::vector<I>z;
   std::vector<S>dat;
   std::vector<S>predat;
-  std::vector<tuple<I,I,S>>info;
+  std::vector<std::tuple<I,I,S>>info;
   S isum(I r)const{
-    int ir=std::lower_bound(all(z),r)-z.begin();
+    int ir=std::lower_bound(z.begin(),z.end(),r)-z.begin();
     return dat[ir]+(ir==z.size()?0:predat[ir]*(r-z[ir]));
   }
 public:
@@ -40,6 +40,7 @@ public:
     dat[dat.size()-1]=dat[dat.size()-2];
   }
   S sum(I l,I r)const{
+    if(z.empty())return 0;
     return isum(r)-isum(l);
   }
 };
