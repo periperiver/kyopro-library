@@ -231,6 +231,7 @@
 "verify/self/convolution/quadratic_exp_convolution.test.cpp": "2026-12-16 12:26:17 +0900",
 "verify/self/convolution/relaxed_convolution_64bit.test.cpp": "2026-12-16 12:26:17 +0900",
 "verify/self/convolution/semi_relaxed_convolution_64bit.test.cpp": "2026-12-16 12:26:17 +0900",
+"verify/self/datastructure/bit01.test.cpp": "2026-12-20 16:46:27 +0900",
 "verify/self/datastructure/bit3d.test.cpp": "2026-09-13 16:07:00 +0900",
 "verify/self/datastructure/dual_sparse_table.test.cpp": "2026-08-31 12:29:15 +0900",
 "verify/self/datastructure/dynamic/slide_sequence.test.cpp": "2026-12-10 17:30:17 +0900",
