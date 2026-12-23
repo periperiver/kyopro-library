@@ -1,7 +1,6 @@
 #pragma once
 #include<vector>
 #include<cassert>
-#include<ranges>
 #include<limits>
 #include "../math/cyclic_ternary_search.hpp"
 #include "../geo/point.hpp"
@@ -36,6 +35,7 @@ private:
   std::vector<int>idx;
   std::vector<Point<T>>dat;
   std::vector<Affine>lazy;
+  std::vector<bool>modified;
   std::vector<int>ch_size;
   std::vector<int>buf,ch_buf;
   static constexpr int bucket_size(int n){
@@ -46,6 +46,8 @@ private:
     return T2(b.x)*T2(c.y)>T2(b.y)*T2(c.x);
   }
   void build(int p){
+    if(!modified[p])return;
+    modified[p]=false;
     if(m<=2){
       std::iota(idx.begin()+p*m,idx.begin()+(p+1)*m,p*m);
       ch_size[p]=m;
@@ -63,7 +65,8 @@ private:
       ch_buf[sz++]=i;
     }
     int border=sz-1;
-    for(int i:buf|std::views::reverse|std::views::drop(1)){
+    for(int j=m-2;j>=0;j--){
+      int i=buf[j];
       while(sz>=border+2){
         int p1=ch_buf[sz-2],p2=ch_buf[sz-1];
         if(is_convex(dat[p1],dat[p2],dat[i]))break;
@@ -88,35 +91,34 @@ private:
   }
 public:
   TwinRangeAffineRangeMin(){}
-  explicit TwinRangeAffineRangeMin(int n):n(n),m(bucket_size(n)),idx((n+m-1)/m*m),dat((n+m-1)/m*m),lazy((n+m-1)/m),ch_size((n+m-1)/m),buf(m),ch_buf(m*2){
-    for(int i=0;i<(n+m-1)/m;i++)build(i);
+  explicit TwinRangeAffineRangeMin(int n):n(n),m(bucket_size(n)),idx((n+m-1)/m*m),dat((n+m-1)/m*m),lazy((n+m-1)/m),modified((n+m-1)/m,true),ch_size((n+m-1)/m),buf(m),ch_buf(m*2){
   }
-  explicit TwinRangeAffineRangeMin(std::vector<Point<T>>init):n(init.size()),m(bucket_size(n)),idx((n+m-1)/m*m),dat((n+m-1)/m*m),lazy((n+m-1)/m),ch_size((n+m-1)/m),buf(m),ch_buf(m*2){
+  explicit TwinRangeAffineRangeMin(std::vector<Point<T>>init):n(init.size()),m(bucket_size(n)),idx((n+m-1)/m*m),dat((n+m-1)/m*m),lazy((n+m-1)/m),modified((n+m-1)/m,true),ch_size((n+m-1)/m),buf(m),ch_buf(m*2){
     std::copy(init.begin(),init.end(),dat.begin());
-    for(int i=0;i<(n+m-1)/m;i++)build(i);
   }
   void apply(int l,int r,T a,T b,T c,T d,T e,T f){
     assert(0<=l&&l<=r&&r<=n);
+    if(l==r)return;
     Affine op(a,b,c,d,e,f);
     if(l/m==r/m){
       int p=l/m;
       push(p);
       for(int i=l;i<r;i++)dat[i]=op(dat[i]);
-      build(p);
+      modified[p]=true;
       return;
     }
     if(l%m!=0){
       push(l/m);
       int nl=(l/m+1)*m;
       for(int i=l;i<nl;i++)dat[i]=op(dat[i]);
-      build(l/m);
+      modified[l/m]=true;
       l=nl;
     }
     if(r%m!=0){
       push(r/m);
       int nr=r/m*m;
       for(int i=nr;i<r;i++)dat[i]=op(dat[i]);
-      build(r/m);
+      modified[r/m]=true;
       r=nr;
     }
     l/=m,r/=m;
