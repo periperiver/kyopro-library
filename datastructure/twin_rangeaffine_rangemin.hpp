@@ -46,8 +46,6 @@ private:
     return T2(b.x)*T2(c.y)>T2(b.y)*T2(c.x);
   }
   void build(int p){
-    if(!modified[p])return;
-    modified[p]=false;
     if(m<=2){
       std::iota(idx.begin()+p*m,idx.begin()+(p+1)*m,p*m);
       ch_size[p]=m;
@@ -85,6 +83,10 @@ private:
     }
   }
   std::pair<Point<T>,int>query(int p){
+    if(modified[p]){
+      build(p);
+      modified[p]=false;
+    }
     auto eval=[&](int i)->Point<T> {return lazy[p](dat[idx[i]]);};
     int opt=cyclic_ternary_search(ch_size[p],[&](int i){return eval(p*m+i).y;}).first;
     return std::make_pair(eval(p*m+opt),idx[p*m+opt]);
