@@ -1,28 +1,18 @@
 #pragma once
 #include<utility>
 #include<functional>
-template<typename Func>
-std::pair<int,decltype(std::declval<Func>()(0))>cyclic_ternary_search(int n,const Func&f){
+template<typename U,typename Func>
+std::pair<U,decltype(std::declval<Func>()(0))>cyclic_ternary_search(U n,const Func&f){
   using T=decltype(std::declval<Func>()(0));
-  int l=0,m=n,r=n*2;
-  T val=f(0);
-  while(r-l>2){
-    int l2=(l+m)/2,r2=(m+r+1)/2;
-    T lv=f(l2>=n?l2-n:l2),rv=f(r2>=n?(r2>=n*2?r2-n*2:r2-n):r2);
-    if(lv<val){
-      val=lv;
-      r=m;
-      m=l2;
-    }
-    else if(rv<val){
-      val=rv;
-      l=m;
-      m=r2;
-    }
-    else{
-      l=l2;
-      r=r2;
-    }
+  U s=1,t=1;
+  while(s<n)std::swap(s+=t,t);
+  U a=n-s,b=n+t;
+  U x=n;
+  T fx=f(0),fy;
+  while(x-a!=b-x){
+    U y=a+b-x;
+    if(y<0||n*2<=y||fx<(fy=f(y>=n?y-n:y)))b=a,a=y;
+    else a=x,x=y,fx=fy;
   }
-  return std::make_pair(m>=n?m-n:m,val);
+  return std::make_pair(x>=n?x-n:x,fx);
 }

@@ -87,9 +87,13 @@ private:
       build(p);
       modified[p]=false;
     }
-    auto eval=[&](int i)->Point<T> {return lazy[p](dat[idx[i]]);};
-    int opt=cyclic_ternary_search(ch_size[p],[&](int i){return eval(p*m+i).y;}).first;
-    return std::make_pair(eval(p*m+opt),idx[p*m+opt]);
+    T d=lazy[p].d,e=lazy[p].e;
+    int opt=cyclic_ternary_search(ch_size[p],[&](int i){
+      const Point<T>&pt=dat[idx[p*m+i]];
+      return d*pt.x+e*pt.y;
+    }).first;
+    int id=idx[p*m+opt];
+    return std::make_pair(lazy[p](dat[id]),id);
   }
 public:
   TwinRangeAffineRangeMin(){}
