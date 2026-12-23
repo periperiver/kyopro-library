@@ -67,6 +67,11 @@ public:
     if constexpr(std::numeric_limits<T>::digits<=32)br=BarrettReduction(umod);
   }
   static T mod(){return umod;}
+  static mint zero(){return mint();}
+  static mint one(){
+    if(mod()==1)return mint();
+    else return raw(1);
+  }
   static mint raw(T x){
     mint res;
     res.v=x;
