@@ -97,8 +97,7 @@ private:
   }
 public:
   TwinRangeAffineRangeMin(){}
-  explicit TwinRangeAffineRangeMin(int n):n(n),m(bucket_size(n)),idx((n+m-1)/m*m),dat((n+m-1)/m*m),lazy((n+m-1)/m),modified((n+m-1)/m,true),ch_size((n+m-1)/m),buf(m),ch_buf(m*2){
-  }
+  explicit TwinRangeAffineRangeMin(int n):TwinRangeAffineRangeMin(std::vector<Point<T>>(n)){}
   explicit TwinRangeAffineRangeMin(std::vector<Point<T>>init):n(init.size()),m(bucket_size(n)),idx((n+m-1)/m*m),dat((n+m-1)/m*m),lazy((n+m-1)/m),modified((n+m-1)/m,true),ch_size((n+m-1)/m),buf(m),ch_buf(m*2){
     std::copy(init.begin(),init.end(),dat.begin());
   }
