@@ -283,6 +283,7 @@
 "verify/self/poly/power_prod_sum.test.cpp": "2026-12-16 12:26:17 +0900",
 "verify/self/poly/vandermonde_det.test.cpp": "2026-12-16 12:26:17 +0900",
 "verify/self/string/access_suffix_tree.test.cpp": "2026-11-26 01:14:19 +0900",
+"verify/self/string/hack_rolling_hash.test.cpp": "2026-12-24 01:22:13 +0900",
 "verify/self/string/minimum_period.test.cpp": "2026-09-08 20:48:40 +0900",
 "verify/self/string/minimum_rotation.test.cpp": "2026-07-24 22:57:22 +0900",
 "verify/self/string/rolling_hash_get_repeated.test.cpp": "2026-12-24 01:22:13 +0900",
