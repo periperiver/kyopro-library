@@ -6,7 +6,11 @@
 namespace karatsuba_impl{
 template<typename T,int N>
 void karatsuba_rec(std::span<T,N>a,std::span<T,N>b,std::span<T,N*2>c,std::span<T,N*2>buf){
-  if constexpr(N==1)c[0]+=a[0]*b[0];
+  if constexpr(N<=16){
+    for(int i=0;i<N;i++)for(int j=0;j<N;j++){
+      c[i+j]+=a[i]*b[j];
+    }
+  }
   else{
     for(int i=0;i<N;i++)buf[i]=T();
     karatsuba_rec<T,N/2>(a.template first<N/2>(),b.template first<N/2>(),buf.template first<N>(),buf.template last<N>());
