@@ -1,35 +1,42 @@
 #pragma once
 #include<vector>
+#include<span>
 #include "../math/util.hpp"
+#include "../other/bit_ceil_func.hpp"
 namespace karatsuba_impl{
-template<typename T>
-std::vector<T>karatsuba_rec(const std::vector<T>&a,const std::vector<T>&b){
-  int n=a.size();
-  std::vector<T>res(n*2-1);
-  if(n<=32){
-    for(int i=0;i<n;i++)for(int j=0;j<n;j++)res[i+j]+=a[i]*b[j];
-    return res;
+template<typename T,int N>
+void karatsuba_rec(std::span<T,N>a,std::span<T,N>b,std::span<T,N*2>c,std::span<T,N*2>buf){
+  if constexpr(N==1)c[0]+=a[0]*b[0];
+  else{
+    for(int i=0;i<N;i++)buf[i]=T();
+    karatsuba_rec<T,N/2>(a.template first<N/2>(),b.template first<N/2>(),buf.template first<N>(),buf.template last<N>());
+    for(int i=0;i<N;i++){
+      c[i]+=buf[i];
+      c[i+N/2]+=buf[i];
+    }
+    for(int i=0;i<N;i++)buf[i]=T();
+    karatsuba_rec<T,N/2>(a.template last<N/2>(),b.template last<N/2>(),buf.template first<N>(),buf.template last<N>());
+    for(int i=0;i<N;i++){
+      c[i+N]+=buf[i];
+      c[i+N/2]+=buf[i];
+    }
+    for(int i=0;i<N/2;i++){
+      buf[i]=a[i]-a[i+N/2];
+      buf[i+N/2]=b[i+N/2]-b[i];
+    }
+    karatsuba_rec<T,N/2>(buf.template first<N/2>(),buf.template subspan<N/2,N/2>(),c.template subspan<N/2,N>(),buf.template last<N>());
   }
-  std::vector<T>z2=karatsuba_rec(std::vector<T>(a.begin()+n/2,a.end()),std::vector<T>(b.begin()+n/2,b.end()));
-  std::vector<T>z0=karatsuba_rec(std::vector<T>(a.begin(),a.begin()+n/2),std::vector<T>(b.begin(),b.begin()+n/2));
-  std::vector<T>a1(n/2),b1(n/2);
-  for(int i=0;i<n/2;i++)a1[i]=a[i+n/2]-a[i],b1[i]=b[i+n/2]-b[i];
-  std::vector<T>z1=karatsuba_rec(a1,b1);
-  for(int i=0;i<n-1;i++){
-    res[i]+=z0[i];
-    res[i+n]+=z2[i];
-    res[i+n/2]+=z0[i]+z2[i]-z1[i];
-  }
-  return res;
 }
 template<typename T>
 std::vector<T>karatsuba(std::vector<T>a,std::vector<T>b){
   int s=a.size()+b.size()-1;
   int n=ceil_pow2(std::max(a.size(),b.size()));
   a.resize(n),b.resize(n);
-  std::vector<T>res=karatsuba_rec(a,b);
-  res.resize(s);
-  return res;
+  std::vector<T>c(n*2);
+  bit_ceil_func(n,[&]<int m>(){
+    std::vector<T>buf(m*2);
+    karatsuba_rec<T,m>(std::span<T,m>(a),std::span<T,m>(b),std::span<T,m*2>(c),std::span<T,m*2>(buf));
+  });
+  c.resize(s);
+  return c;
 }
-}
-using karatsuba_impl::karatsuba;
