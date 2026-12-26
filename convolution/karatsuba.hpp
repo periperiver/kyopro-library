@@ -40,3 +40,4 @@ std::vector<T>karatsuba(std::vector<T>a,std::vector<T>b){
   c.resize(s);
   return c;
 }
+using karatsuba_impl::karatsuba;
