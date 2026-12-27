@@ -1,88 +1,82 @@
 #pragma once
+#include<iostream>
 #include<vector>
 #include<type_traits>
 #include<limits>
-#include "random/prime.hpp"
-#include "math/barrett_reduction.hpp"
+#include "../math/util.hpp"
+#include "../random/generator.hpp"
 template<typename Key,typename Val>
 struct HashMap{
-  static_assert(std::is_integral_v<Key>);
   static_assert(!std::is_same_v<Val,bool>);
 private:
-  const int p;
-  const Val def;
-  std::vector<Key>key;
-  std::vector<Val>value;
-  BarrettReduction brp,brp1;
-  static constexpr Key none=std::numeric_limits<std::make_signed_t<Key>>::max();
+  unsigned long long s;
+  int n;
+  Val def;
+  struct node{
+    Key key;
+    Val value;
+    bool used;
+    node(Val v):key(),value(v),used(0){}
+  };
+  std::vector<node>dat;
+  inline  int get_hash(const Key&key)const{
+    return ((std::hash<Key>{}(key)+s)*11400714819323198485ull)>>(64-n);
+  }
 public:
   struct Iterator{
-    using k_itr=typename std::vector<Key>::const_iterator;
-    using v_itr=typename std::vector<Val>::iterator;
-    k_itr kp;
-    v_itr vp;
-    k_itr kp2;
+    using itr=typename std::vector<node>::iterator;
+    itr p,p2;
     Iterator operator++(){
-      ++kp,++vp;
+      ++p2;
       step();
       return *this;
     }
     inline void step(){
-      while(kp!=kp2&&(*kp)==none)++kp,++vp;
+      while(p!=p2&&!p->used)++p;
     }
     std::pair<const Key&,Val&> operator*(){
-      return {*kp,*vp};
+      return {p->key,p->value};
     }
-    bool operator!=(Iterator rhs){return kp!=rhs.kp;}
+    bool operator!=(Iterator rhs){return p!=rhs.p;}
   };
   HashMap(){}
-  HashMap(int n,Val def_=Val()):def(def_),p(Random::prime(n*4/3,n*4/3+1000)){
-    key.resize(p,none);
-    value.resize(p,def);
-    brp=BarrettReduction(p);
-    brp1=BarrettReduction(p-1);
-  }
+  HashMap(int n_,Val def_=Val()):s(Random::get<unsigned long long>()),n(msb(ceil_pow2(n_*4/3))),def(def_),dat(1<<n,def){}
   Val get(const Key&k)const{
-    int now=brp.rem(k);
-    int of=brp1.rem(k)+1;
-    while(key[now]!=none&&key[now]!=k){
-      now+=of;
-      if(now>=p)now-=p;
-    }
-    return key[now]==none?def:value[now];
+    int now=get_hash(k);
+    while(dat[now].used&&dat[now].key!=k)++now&=((1<<n)-1);
+    return dat[now].used?dat[now].value:def;
   }
   Val& set(const Key&k){
-    int now=brp.rem(k);
-    int of=brp1.rem(k)+1;
-    while(key[now]!=none&&key[now]!=k){
-      now+=of;
-      if(now>=p)now-=p;
-    }
-    key[now]=k;
-    return value[now];
+    int now=get_hash(k);
+    while(dat[now].used&&dat[now].key!=k)++now&=((1<<n)-1);
+    dat[now].key=k;
+    dat[now].used=true;
+    return dat[now].value;
   }
   Val &operator[](const Key&k){return set(k);}
-  const Val& exist_get(const Key&k)const{
-    int now=brp.rem(k);
-    int of=brp1.rem(k)+1;
-    while(key[now]!=k){
-      now+=of;
-      if(now>=p)now-=p;
-    }
-    return value[now];
-  }
   Iterator begin(){
     Iterator res;
-    res.kp=key.begin();
-    res.vp=value.begin();
-    res.kp2=key.end();
+    res.p=dat.begin();
+    res.p2=dat.end();
     res.step();
     return res;
   }
   Iterator end(){
     Iterator res;
-    res.kp=res.kp2=key.end();
-    res.vp=value.end();
+    res.p=res.p2=dat.end();
     return res;
+  }
+  friend std::ostream &operator<<(std::ostream&os,const HashMap&mp){
+    bool first=true;
+    os<<'{';
+    for(const auto&v:mp.dat){
+      if(v.used){
+        if(first)first=false;
+        else os<<",";
+        os<<'['<<v.key<<','<<v.value<<']';
+      }
+    }
+    os<<'}';
+    return os;
   }
 };
