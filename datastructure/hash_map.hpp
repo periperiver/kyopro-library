@@ -40,7 +40,7 @@ public:
     bool operator!=(Iterator rhs){return p!=rhs.p;}
   };
   HashMap(){}
-  HashMap(int n_,Val def_=Val()):s(Random::get<unsigned long long>()),n(std::max(1,msb(ceil_pow2(n_*4/3)))),def(def_),dat(1<<n,def){}
+  HashMap(int n_,Val def_=Val()):s(Random::get<unsigned long long>()),n(msb(ceil_pow2(n_*4/3+2))),def(def_),dat(1<<n,def){}
   Val get(const Key&k)const{
     int now=get_hash(k);
     while(dat[now].used&&dat[now].key!=k)++now&=((1<<n)-1);
