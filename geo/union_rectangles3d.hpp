@@ -45,20 +45,21 @@ struct Rect3d{
     std::swap(rx,ry),std::swap(ry,rz);
   }
   double split_cost(double x)const{
+    static constexpr double pow1=1.2599210498948732,pow2=1.5874010519681994,pow3=2;
     double res=0;
     if(x<=lx){
-      res-=std::pow(2,(double)3/3)*(rx-lx)*4;
-      res-=std::pow(2,(double)2/3)*(ry-ly)*4;
-      res-=std::pow(2,(double)1/3)*(rz-lz)*4;
+      res-=pow3*(rx-lx)*4;
+      // res-=pow2*(ry-ly)*4;
+      // res-=pow1*(rz-lz)*4;
     }
     else if(rx<=x){
-      res+=std::pow(2,(double)3/3)*(rx-lx)*4;
-      res+=std::pow(2,(double)2/3)*(ry-ly)*4;
-      res+=std::pow(2,(double)1/3)*(rz-lz)*4;
+      res+=pow3*(rx-lx)*4;
+      // res+=pow2*(ry-ly)*4;
+      // res+=pow1*(rz-lz)*4;
     }
     else{
-      res+=std::pow(2,(double)3/3)*(x-lx)*4;
-      res-=std::pow(2,(double)3/3)*(rx-x)*4;
+      res+=pow3*(x-lx)*4;
+      res-=pow3*(rx-x)*4;
     }
     return res;
   }
@@ -78,6 +79,7 @@ struct UnionRectangles3d{
     for(const auto&[lx,rx,ly,ry,lz,rz]:a){
       if(ly==0&&ry==ylen&&lz==0&&rz==zlen)buf.emplace_back(lx,rx);
     }
+    std::sort(buf.begin(),buf.end(),[](std::pair<T,T>lhs,std::pair<T,T>rhs){return lhs.second<rhs.second;});
     compressor.build(buf);
     for(auto&[lx,rx,ly,ry,lz,rz]:a){
       lx=compressor.query(lx);
@@ -90,19 +92,15 @@ struct UnionRectangles3d{
     PartialVector<Rect3d<T>>rect=rectangles.allocate(a);
     rec(rect,xlen,ylen,zlen);
   }
-  std::vector<int>freq;
-  void rec(PartialVector<Rect3d<T>>a,T xlen,T ylen,T zlen,int dep=0){
-    if(freq.size()<=dep)freq.resize(dep+1);
-    freq[dep]++;
-    if(xlen==0||ylen==0||zlen==0)return;
+  void rec(PartialVector<Rect3d<T>>a,T xlen,T ylen,T zlen){
+    if(xlen==0||ylen==0||zlen==0){
+      rectangles.back(a.cap);
+      return;
+    }
     if(a.size()<=1){
       ans+=T3(xlen)*T3(ylen)*T3(zlen);
       if(!a.empty())ans-=a[0].template area<T3>();
-      return;
-    }
-    if(xlen==1){
-      for(auto&rect:a)rect.rotate();
-      rec(a,ylen,zlen,xlen,dep+1);
+      rectangles.back(a.cap);
       return;
     }
     for(int i=0;i<3;i++){
@@ -131,8 +129,8 @@ struct UnionRectangles3d{
         a_r.push_back(Rect3d<T>(ly,ry,lz,rz,0,rx-split_x));
       }
     }
-    rec(a_r,ylen,zlen,xlen-split_x,dep+1);
-    rec(a_l,ylen,zlen,split_x,dep+1);
+    rec(a_r,ylen,zlen,xlen-split_x);
+    rec(a_l,ylen,zlen,split_x);
     rectangles.back(a.cap);
   }
 };

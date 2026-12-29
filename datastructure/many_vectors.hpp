@@ -34,15 +34,18 @@ template<typename T>
 struct ManyVectors{
 private:
   std::vector<T>buf;
+  long long sum=0;
 public:
   ManyVectors(){}
   PartialVector<T>allocate(int n){
+    sum+=n;
     int l=buf.size();
     int r=l+n;
     buf.resize(r);
     return PartialVector<T>(buf,l,r);
   }
   PartialVector<T>allocate(const std::vector<T>&a){
+    sum+=a.size();
     int l=buf.size();
     int r=buf.size()+a.size();
     buf.resize(r);
@@ -51,4 +54,8 @@ public:
   }
   void reserve(int n){buf.reserve(n);}
   void back(int n){buf.resize(buf.size()-n);}
+  ~ManyVectors(){
+    std::cerr<<"total allocate:"<<sum<<std::endl;
+    std::cerr<<"capacity:"<<buf.capacity()<<std::endl;
+  }
 };
