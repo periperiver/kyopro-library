@@ -19,7 +19,7 @@ public:
     int ru=root(u),rv=root(v);
     if(ru==rv)return false;
     if(par[ru]<par[rv])std::swap(ru,rv);
-    dat[rv]=M::op(dat[ru],dat[rv]);
+    dat[rv]=M::op(std::move(dat[ru]),std::move(dat[rv]));
     par[rv]+=par[ru];
     par[ru]=rv;
     cs--;

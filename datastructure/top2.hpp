@@ -29,4 +29,10 @@ struct Top2{
   }
   T neq_min(int k)const{return k!=key1?top1:top2;}
   bool contains(int k,T v)const{return (k==key1&&v==top1)||(k==key2&&v==top2);}
+  Top2 &operator+=(const Top2&rhs){
+    if(rhs.key1!=std::numeric_limits<int>::min())this->set(rhs.key1,rhs.top1);
+    if(rhs.key2!=std::numeric_limits<int>::min())this->set(rhs.key2,rhs.top2);
+    return *this;
+  }
+  friend Top2 operator+(const Top2&lhs,const Top2&rhs){return Top2(lhs)+=rhs;}
 };
