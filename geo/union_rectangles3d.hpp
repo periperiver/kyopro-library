@@ -47,18 +47,18 @@ struct Rect3d{
   double split_cost(double x)const{
     double res=0;
     if(x<=lx){
-      res-=std::pow(2,(double)5/3)*(rx-lx)*4;
+      res-=std::pow(2,(double)3/3)*(rx-lx)*4;
       res-=std::pow(2,(double)2/3)*(ry-ly)*4;
       res-=std::pow(2,(double)1/3)*(rz-lz)*4;
     }
     else if(rx<=x){
-      res+=std::pow(2,(double)5/3)*(rx-lx)*4;
+      res+=std::pow(2,(double)3/3)*(rx-lx)*4;
       res+=std::pow(2,(double)2/3)*(ry-ly)*4;
       res+=std::pow(2,(double)1/3)*(rz-lz)*4;
     }
     else{
-      res+=std::pow(2,(double)5/3)*(x-lx)*4;
-      res-=std::pow(2,(double)5/3)*(rx-x)*4;
+      res+=std::pow(2,(double)3/3)*(x-lx)*4;
+      res-=std::pow(2,(double)3/3)*(rx-x)*4;
     }
     return res;
   }
@@ -90,11 +90,19 @@ struct UnionRectangles3d{
     PartialVector<Rect3d<T>>rect=rectangles.allocate(a);
     rec(rect,xlen,ylen,zlen);
   }
-  void rec(PartialVector<Rect3d<T>>a,T xlen,T ylen,T zlen){
+  std::vector<int>freq;
+  void rec(PartialVector<Rect3d<T>>a,T xlen,T ylen,T zlen,int dep=0){
+    if(freq.size()<=dep)freq.resize(dep+1);
+    freq[dep]++;
     if(xlen==0||ylen==0||zlen==0)return;
     if(a.size()<=1){
       ans+=T3(xlen)*T3(ylen)*T3(zlen);
       if(!a.empty())ans-=a[0].template area<T3>();
+      return;
+    }
+    if(xlen==1){
+      for(auto&rect:a)rect.rotate();
+      rec(a,ylen,zlen,xlen,dep+1);
       return;
     }
     for(int i=0;i<3;i++){
@@ -109,8 +117,8 @@ struct UnionRectangles3d{
       for(const Rect3d<T>&rect:a){
         sum+=rect.split_cost(mid);
       }
-      if(sum<=0)l=mid;
-      else r=mid;
+      if(sum>=0)r=mid;
+      else l=mid;
     }
     T split_x=l;
     PartialVector<Rect3d<T>>a_l=rectangles.allocate(a.size()),a_r=rectangles.allocate(a.size());
@@ -123,8 +131,8 @@ struct UnionRectangles3d{
         a_r.push_back(Rect3d<T>(ly,ry,lz,rz,0,rx-split_x));
       }
     }
-    rec(a_r,ylen,zlen,xlen-split_x);
-    rec(a_l,ylen,zlen,split_x);
+    rec(a_r,ylen,zlen,xlen-split_x,dep+1);
+    rec(a_l,ylen,zlen,split_x,dep+1);
     rectangles.back(a.cap);
   }
 };
