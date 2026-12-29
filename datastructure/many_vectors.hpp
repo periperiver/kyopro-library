@@ -7,7 +7,7 @@ struct PartialVector{
   int l,r,cap;
   PartialVector():buf(nullptr),l(-1),r(-1),cap(-1){}
   PartialVector(std::vector<T>&buf_,int l_,int r_):buf(&buf_),l(l_),r(r_),cap(r-l){}
-  T&operator[](int i){return buf[l+i];}
+  T&operator[](int i){return buf->operator[](l+i);}
   const T& operator[](int i)const{return buf->operator[](l+i);}
   typename std::vector<T>::iterator begin(){return buf->begin()+l;}
   typename std::vector<T>::iterator end(){return buf->begin()+r;}
@@ -18,6 +18,7 @@ struct PartialVector{
   void pop_back(){r--;}
   void push_back(T x){buf->operator[](r++)=x;}
   void clear(){r=l;}
+  void resize(int n){r=l+n;}
   friend std::istream &operator>>(std::istream&is,PartialVector&rhs){
     for(int i=0;i<rhs.size();i++)is>>rhs[i];
     return is;
