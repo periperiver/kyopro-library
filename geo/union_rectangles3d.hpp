@@ -35,25 +35,51 @@ struct IntervalCompressor{
 };
 template<typename T>
 struct WeightedMedian{
-  std::vector<std::pair<T,unsigned>>buf;
-  int p=0;
-  WeightedMedian(int n):buf(n),p(0){}
-  void add(T x,unsigned w){buf[p++]=std::make_pair(x,w);}
+  std::vector<std::pair<T,unsigned long long>>buf;
+  int p;
+  unsigned long long total;
+  static int gen(int l,int r){
+    static unsigned int x=0715;
+    x^=x<<13;
+    x^=x>>17;
+    x^=x<<5;
+    return l+(x%(r-l));
+  }
+  WeightedMedian(int n):buf(n),p(0),total(0){}
+  void add(T x,unsigned long long w){buf[p++]=std::make_pair(x,w),total+=w;}
   T solve(){
-    std::sort(buf.begin(),buf.begin()+p);
-    unsigned lw=0,rw=0;
-    for(int i=0;i<p;i++)rw+=buf[i].second;
-    T res=-1;
-    for(int i=0;i<p;i++){
-      lw+=buf[i].second;
-      rw-=buf[i].second;
-      if(lw>=rw){
-        res=buf[i].first;
+    if(p==0)return -1;
+    int l=0,r=p;
+    unsigned long long before=0;
+    while(l<r){
+      T pivot=buf[gen(l,r)].first;
+      int i=l,j=l,k=r;
+      unsigned long long wl=0,we=0;
+      while(j<k){
+        if(buf[j].first<pivot){
+          wl+=buf[j].second;
+          std::swap(buf[i++],buf[j++]);
+        }
+        else if(buf[j].first>pivot){
+          std::swap(buf[j],buf[--k]);
+        }
+        else{
+          we+=buf[j++].second;
+        }
+      }
+      if(2*(before+wl)>=total)r=i;
+      else if(2*(before+wl+we)<total){
+        before+=wl+we;
+        l=k;
+      }
+      else{
+        l=i;
         break;
       }
     }
     p=0;
-    return res;
+    total=0;
+    return buf[l].first;
   }
 };
 template<typename T>
@@ -66,10 +92,6 @@ struct Rect3d{
   void rotate(){
     std::swap(lx,ly),std::swap(ly,lz);
     std::swap(rx,ry),std::swap(ry,rz);
-  }
-  friend std::ostream&operator<<(std::ostream&os,const Rect3d&s){
-    os<<"["<<s.lx<<' '<<s.rx<<' '<<s.ly<<' '<<s.ry<<' '<<s.lz<<' '<<s.rz<<"]";
-    return os;
   }
 };
 template<typename T,typename T3>
@@ -114,13 +136,15 @@ struct UnionRectangles3d{
       return;
     }
     for(const Rect3d<T>&rect:a){
-      unsigned w=0;
-      if(rect.ly>0)w+=504;
-      if(rect.ry<ylen)w+=504;
-      if(rect.lz>0)w+=635;
-      if(rect.rz<zlen)w+=635;
-      if(rect.lx>0)wm.add(rect.lx,w);
-      if(rect.rx<xlen)wm.add(rect.rx,w);
+      unsigned long long w=0;
+      if(rect.ly>0)w+=307592244;
+      if(rect.ry<ylen)w+=307592244;
+      if(rect.lz>0)w+=387541943;
+      if(rect.rz<zlen)w+=387541943;
+      if(w>0){
+        if(rect.lx>0)wm.add(rect.lx,w);
+        if(rect.rx<xlen)wm.add(rect.rx,w);
+      }
     }
     T split_x=wm.solve();
     if(split_x==-1)split_x=xlen/2;
