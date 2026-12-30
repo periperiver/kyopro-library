@@ -34,6 +34,29 @@ struct IntervalCompressor{
   }
 };
 template<typename T>
+struct WeightedMedian{
+  std::vector<std::pair<T,unsigned>>buf;
+  int p=0;
+  WeightedMedian(int n):buf(n),p(0){}
+  void add(T x,unsigned w){buf[p++]=std::make_pair(x,w);}
+  T solve(){
+    std::sort(buf.begin(),buf.begin()+p);
+    unsigned lw=0,rw=0;
+    for(int i=0;i<p;i++)rw+=buf[i].second;
+    T res=-1;
+    for(int i=0;i<p;i++){
+      lw+=buf[i].second;
+      rw-=buf[i].second;
+      if(lw>=rw){
+        res=buf[i].first;
+        break;
+      }
+    }
+    p=0;
+    return res;
+  }
+};
+template<typename T>
 struct Rect3d{
   T lx,rx,ly,ry,lz,rz;
   Rect3d(){}
@@ -44,25 +67,6 @@ struct Rect3d{
     std::swap(lx,ly),std::swap(ly,lz);
     std::swap(rx,ry),std::swap(ry,rz);
   }
-  double split_cost(double x)const{
-    static constexpr double pow1=1.2599210498948732,pow2=1.5874010519681994,pow3=2;
-    double res=0;
-    if(x<=lx){
-      res-=pow3*(rx-lx)*4;
-      // res-=pow2*(ry-ly)*4;
-      // res-=pow1*(rz-lz)*4;
-    }
-    else if(rx<=x){
-      res+=pow3*(rx-lx)*4;
-      // res+=pow2*(ry-ly)*4;
-      // res+=pow1*(rz-lz)*4;
-    }
-    else{
-      res+=pow3*(x-lx)*4;
-      res-=pow3*(rx-x)*4;
-    }
-    return res;
-  }
   friend std::ostream&operator<<(std::ostream&os,const Rect3d&s){
     os<<"["<<s.lx<<' '<<s.rx<<' '<<s.ly<<' '<<s.ry<<' '<<s.lz<<' '<<s.rz<<"]";
     return os;
@@ -71,6 +75,7 @@ struct Rect3d{
 template<typename T,typename T3>
 struct UnionRectangles3d{
   IntervalCompressor<T>compressor;
+  WeightedMedian<T>wm;
   std::vector<std::pair<T,T>>buf;
   ManyVectors<Rect3d<T>>rectangles;
   T3 ans;
@@ -88,11 +93,16 @@ struct UnionRectangles3d{
     xlen=compressor.query(xlen);
     a.resize(std::remove_if(a.begin(),a.end(),[](const Rect3d<T>&rect){return rect.lx==rect.rx;})-a.begin());
   }
-  UnionRectangles3d(std::vector<Rect3d<T>>a,T xlen,T ylen,T zlen):ans(0){
+  UnionRectangles3d(std::vector<Rect3d<T>>a,T xlen,T ylen,T zlen):wm(a.size()*2),ans(0){
     PartialVector<Rect3d<T>>rect=rectangles.allocate(a);
     rec(rect,xlen,ylen,zlen);
   }
   void rec(PartialVector<Rect3d<T>>a,T xlen,T ylen,T zlen){
+    for(int i=0;i<3;i++){
+      compress(a,xlen,ylen,zlen);
+      for(Rect3d<T>&rect:a)rect.rotate();
+      std::swap(xlen,ylen),std::swap(ylen,zlen);
+    }
     if(xlen==0||ylen==0||zlen==0){
       rectangles.back(a.cap);
       return;
@@ -103,22 +113,17 @@ struct UnionRectangles3d{
       rectangles.back(a.cap);
       return;
     }
-    for(int i=0;i<3;i++){
-      compress(a,xlen,ylen,zlen);
-      for(Rect3d<T>&rect:a)rect.rotate();
-      std::swap(xlen,ylen),std::swap(ylen,zlen);
+    for(const Rect3d<T>&rect:a){
+      unsigned w=0;
+      if(rect.ly>0)w+=504;
+      if(rect.ry<ylen)w+=504;
+      if(rect.lz>0)w+=635;
+      if(rect.rz<zlen)w+=635;
+      if(rect.lx>0)wm.add(rect.lx,w);
+      if(rect.rx<xlen)wm.add(rect.rx,w);
     }
-    T l=1,r=xlen;
-    while(r-l>1){
-      T mid=(l+r)/2;
-      double sum=0;
-      for(const Rect3d<T>&rect:a){
-        sum+=rect.split_cost(mid);
-      }
-      if(sum>=0)r=mid;
-      else l=mid;
-    }
-    T split_x=l;
+    T split_x=wm.solve();
+    if(split_x==-1)split_x=xlen/2;
     PartialVector<Rect3d<T>>a_l=rectangles.allocate(a.size()),a_r=rectangles.allocate(a.size());
     a_l.clear(),a_r.clear();
     for(const auto&[lx,rx,ly,ry,lz,rz]:a){
