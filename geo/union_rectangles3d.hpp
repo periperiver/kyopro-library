@@ -4,6 +4,7 @@
 #include<cassert>
 #include<limits>
 #include<cmath>
+#include<immintrin.h>
 #include "../datastructure/many_vectors.hpp"
 namespace union_rectangles3d_impl{
 template<typename T>
@@ -93,10 +94,17 @@ struct Rect3d{
     std::swap(lx,ly),std::swap(ly,lz);
     std::swap(rx,ry),std::swap(ry,rz);
   }
+  friend Rect3d operator&(const Rect3d&lhs,const Rect3d&rhs){
+    Rect3d res(std::max(lhs.lx,rhs.lx),std::min(lhs.rx,rhs.rx),std::max(lhs.ly,rhs.ly),std::min(lhs.ry,rhs.ry),std::max(lhs.lz,rhs.lz),std::min(lhs.rz,rhs.rz));
+    if(res.rx<res.lx)res.rx=res.lx;
+    if(res.ry<res.ly)res.ry=res.ly;
+    if(res.rz<res.lz)res.rz=res.lz;
+    return res;
+  }
 };
 template<typename T,typename T3,int n>
 struct UnionRectangles3d_small{
-  T lx[1<<n],rx[1<<n],ly[1<<n],ry[1<<n],lz[1<<n],rz[1<<n];
+  alignas(32) T lx[1<<n],rx[1<<n],ly[1<<n],ry[1<<n],lz[1<<n],rz[1<<n];
   int parity[1<<n];
   UnionRectangles3d_small(){
     parity[0]=1;
@@ -105,22 +113,85 @@ struct UnionRectangles3d_small{
       parity[i]=-parity[i-j];
     }
   }
+  inline void apply(int i,const Rect3d<T>&rect){
+    lx[i]=std::max(lx[i],rect.lx);
+    rx[i]=std::min(rx[i],rect.rx);
+    ly[i]=std::max(ly[i],rect.ly);
+    ry[i]=std::min(ry[i],rect.ry);
+    lz[i]=std::max(lz[i],rect.lz);
+    rz[i]=std::min(rz[i],rect.rz);
+  }
   template<int s>
   __attribute__((target("avx2")))
-  void rec(const PartialVector<Rect3d<T>>&a,T*lx_,T*rx_,T*ly_,T*ry_,T*lz_,T*rz_){
-    if constexpr(s>=1){
-      static constexpr int h=1<<(s-1);
-      rec<s-1>(a,lx_,rx_,ly_,ry_,lz_,rz_);
-      rec<s-1>(a,lx_+h,rx_+h,ly_+h,ry_+h,lz_+h,rz_+h);
-      const Rect3d<T>&rect=a[s-1];
-      for(int i=h;i<h*2;i++){
-        lx_[i]=std::max(lx_[i],rect.lx);
-        rx_[i]=std::min(rx_[i],rect.rx);
-        ly_[i]=std::max(ly_[i],rect.ly);
-        ry_[i]=std::min(ry_[i],rect.ry);
-        lz_[i]=std::max(lz_[i],rect.lz);
-        rz_[i]=std::min(rz_[i],rect.rz);
+  void init_simd32(const PartialVector<Rect3d<T>>&a,T xlen,T ylen,T zlen){
+    {
+      __m256i lx_=_mm256_set_epi32(std::max({a[0].lx,a[1].lx,a[2].lx}),std::max(a[1].lx,a[2].lx),std::max(a[0].lx,a[2].lx),a[2].lx,std::max(a[0].lx,a[1].lx),a[1].lx,a[0].lx,0);
+      __m256i rx_=_mm256_set_epi32(std::min({a[0].rx,a[1].rx,a[2].rx}),std::min(a[1].rx,a[2].rx),std::min(a[0].rx,a[2].rx),a[2].rx,std::min(a[0].rx,a[1].rx),a[1].rx,a[0].rx,xlen);
+      __m256i ly_=_mm256_set_epi32(std::max({a[0].ly,a[1].ly,a[2].ly}),std::max(a[1].ly,a[2].ly),std::max(a[0].ly,a[2].ly),a[2].ly,std::max(a[0].ly,a[1].ly),a[1].ly,a[0].ly,0);
+      __m256i ry_=_mm256_set_epi32(std::min({a[0].ry,a[1].ry,a[2].ry}),std::min(a[1].ry,a[2].ry),std::min(a[0].ry,a[2].ry),a[2].ry,std::min(a[0].ry,a[1].ry),a[1].ry,a[0].ry,ylen);
+      __m256i lz_=_mm256_set_epi32(std::max({a[0].lz,a[1].lz,a[2].lz}),std::max(a[1].lz,a[2].lz),std::max(a[0].lz,a[2].lz),a[2].lz,std::max(a[0].lz,a[1].lz),a[1].lz,a[0].lz,0);
+      __m256i rz_=_mm256_set_epi32(std::min({a[0].rz,a[1].rz,a[2].rz}),std::min(a[1].rz,a[2].rz),std::min(a[0].rz,a[2].rz),a[2].rz,std::min(a[0].rz,a[1].rz),a[1].rz,a[0].rz,zlen);
+      for(int i=0;i<(1<<s);i+=8){
+        _mm256_store_si256((__m256i*)(lx+i),lx_);
+        _mm256_store_si256((__m256i*)(rx+i),rx_);
+        _mm256_store_si256((__m256i*)(ly+i),ly_);
+        _mm256_store_si256((__m256i*)(ry+i),ry_);
+        _mm256_store_si256((__m256i*)(lz+i),lz_);
+        _mm256_store_si256((__m256i*)(rz+i),rz_);
       }
+    }
+    for(int i=3;i<s;i++){
+      __m256i lx_=_mm256_set1_epi32(a[i].lx);
+      __m256i rx_=_mm256_set1_epi32(a[i].rx);
+      __m256i ly_=_mm256_set1_epi32(a[i].ly);
+      __m256i ry_=_mm256_set1_epi32(a[i].ry);
+      __m256i lz_=_mm256_set1_epi32(a[i].lz);
+      __m256i rz_=_mm256_set1_epi32(a[i].rz);
+      int w=1<<i;
+      for(int j=0;j<(1<<s);j+=w*2){
+        for(int k=0;k<w;k+=8){
+          __m256i lx2=_mm256_load_si256((__m256i*)(lx+j+w+k));
+          _mm256_store_si256((__m256i*)(lx+j+w+k),_mm256_max_epi32(lx_,lx2));
+          __m256i rx2=_mm256_load_si256((__m256i*)(rx+j+w+k));
+          _mm256_store_si256((__m256i*)(rx+j+w+k),_mm256_min_epi32(rx_,rx2));
+          __m256i ly2=_mm256_load_si256((__m256i*)(ly+j+w+k));
+          _mm256_store_si256((__m256i*)(ly+j+w+k),_mm256_max_epi32(ly_,ly2));
+          __m256i ry2=_mm256_load_si256((__m256i*)(ry+j+w+k));
+          _mm256_store_si256((__m256i*)(ry+j+w+k),_mm256_min_epi32(ry_,ry2));
+          __m256i lz2=_mm256_load_si256((__m256i*)(lz+j+w+k));
+          _mm256_store_si256((__m256i*)(lz+j+w+k),_mm256_max_epi32(lz_,lz2));
+          __m256i rz2=_mm256_load_si256((__m256i*)(rz+j+w+k));
+          _mm256_store_si256((__m256i*)(rz+j+w+k),_mm256_min_epi32(rz_,rz2));
+        }
+      }
+    }
+    for(int i=0;i<(1<<s);i+=8){
+      __m256i lx2=_mm256_load_si256((__m256i*)(lx+i));
+      __m256i rx2=_mm256_load_si256((__m256i*)(rx+i));
+      _mm256_store_si256((__m256i*)(rx+i),_mm256_max_epi32(lx2,rx2));
+      __m256i ly2=_mm256_load_si256((__m256i*)(ly+i));
+      __m256i ry2=_mm256_load_si256((__m256i*)(ry+i));
+      _mm256_store_si256((__m256i*)(ry+i),_mm256_max_epi32(ly2,ry2));
+      __m256i lz2=_mm256_load_si256((__m256i*)(lz+i));
+      __m256i rz2=_mm256_load_si256((__m256i*)(rz+i));
+      _mm256_store_si256((__m256i*)(rz+i),_mm256_max_epi32(lz2,rz2));
+    }
+  }
+  template<int s>
+  void init(const PartialVector<Rect3d<T>>&a,T xlen,T ylen,T zlen){
+    for(int i=0;i<(1<<s);i++){
+      lx[i]=0;
+      rx[i]=xlen;
+      ly[i]=0;
+      ry[i]=ylen;
+      lz[i]=0;
+      rz[i]=zlen;
+    }
+    for(int i=0;i<s;i++)for(int j=0;j<(1<<s);j++)if(j>>i&1)apply(j,a[i]);
+    for(int i=0;i<(1<<s);i++){
+      if(rx[i]<lx[i])rx[i]=lx[i];
+      if(ry[i]<ly[i])ry[i]=ly[i];
+      if(rz[i]<lz[i])rz[i]=lz[i];
     }
   }
   template<int s=n>
@@ -129,28 +200,12 @@ struct UnionRectangles3d_small{
     if constexpr(s>=0){
       if(s>a.size())return solve<s-1>(a,xlen,ylen,zlen);
       else{
-        for(int i=0;i<(1<<s);i++){
-          lx[i]=0;
-          rx[i]=xlen;
-          ly[i]=0;
-          ry[i]=ylen;
-          lz[i]=0;
-          rz[i]=zlen;
-        }
-        rec<s>(a,lx,rx,ly,ry,lz,rz);
-        for(int i=0;i<(1<<s);i++){
-          rx[i]=std::max(rx[i],lx[i]);
-          ry[i]=std::max(ry[i],ly[i]);
-          rz[i]=std::max(rz[i],lz[i]);
-        }
-        if constexpr(s<=2){
-          T3 ans=0;
-          for(int i=0;i<(1<<s);i++){
-            ans+=T3(rx[i]-lx[i])*T3(ry[i]-ly[i])*T3(rz[i]-lz[i])*parity[i];
-          }
-          return ans;
-        }
+        if constexpr(s==0)return T3(xlen)*T3(ylen)*T3(zlen);
+        else if constexpr(s==1)return T3(xlen)*T3(ylen)*T3(zlen)-a[0].template area<T3>();
+        else if constexpr(s==2)return T3(xlen)*T3(ylen)*T3(zlen)-a[0].template area<T3>()-a[1].template area<T3>()+(a[0]&a[1]).template area<T3>();
         else{
+          if constexpr(std::numeric_limits<T>::digits<=32)init_simd32<s>(a,xlen,ylen,zlen);
+          else init<s>(a,xlen,ylen,zlen);
           T3 ans0=0,ans1=0,ans2=0,ans3=0;
           for(int i=0;i<(1<<s);i+=4){
             ans0+=T3(rx[i]-lx[i])*T3(ry[i]-ly[i])*T3(rz[i]-lz[i])*parity[i];
