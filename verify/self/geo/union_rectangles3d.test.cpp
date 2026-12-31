@@ -76,6 +76,7 @@ int main(){
       test<int,int>(gen(n,lim));
     }
     test<int,long long>(gen(n,1000000));
+    test<long long,__int128_t>(gen<long long>(n,1000000000000));
   }
   int a,b;
   std::cin>>a>>b;

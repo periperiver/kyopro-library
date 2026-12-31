@@ -94,6 +94,77 @@ struct Rect3d{
     std::swap(rx,ry),std::swap(ry,rz);
   }
 };
+template<typename T,typename T3,int n>
+struct UnionRectangles3d_small{
+  T lx[1<<n],rx[1<<n],ly[1<<n],ry[1<<n],lz[1<<n],rz[1<<n];
+  int parity[1<<n];
+  UnionRectangles3d_small(){
+    parity[0]=1;
+    for(int i=1;i<(1<<n);i++){
+      int j=i&-i;
+      parity[i]=-parity[i-j];
+    }
+  }
+  template<int s>
+  __attribute__((target("avx2")))
+  void rec(const PartialVector<Rect3d<T>>&a,T*lx_,T*rx_,T*ly_,T*ry_,T*lz_,T*rz_){
+    if constexpr(s>=1){
+      static constexpr int h=1<<(s-1);
+      rec<s-1>(a,lx_,rx_,ly_,ry_,lz_,rz_);
+      rec<s-1>(a,lx_+h,rx_+h,ly_+h,ry_+h,lz_+h,rz_+h);
+      const Rect3d<T>&rect=a[s-1];
+      for(int i=h;i<h*2;i++){
+        lx_[i]=std::max(lx_[i],rect.lx);
+        rx_[i]=std::min(rx_[i],rect.rx);
+        ly_[i]=std::max(ly_[i],rect.ly);
+        ry_[i]=std::min(ry_[i],rect.ry);
+        lz_[i]=std::max(lz_[i],rect.lz);
+        rz_[i]=std::min(rz_[i],rect.rz);
+      }
+    }
+  }
+  template<int s=n>
+  __attribute__((target("avx2")))
+  T3 solve(const PartialVector<Rect3d<T>>&a,T xlen,T ylen,T zlen){
+    if constexpr(s>=0){
+      if(s>a.size())return solve<s-1>(a,xlen,ylen,zlen);
+      else{
+        for(int i=0;i<(1<<s);i++){
+          lx[i]=0;
+          rx[i]=xlen;
+          ly[i]=0;
+          ry[i]=ylen;
+          lz[i]=0;
+          rz[i]=zlen;
+        }
+        rec<s>(a,lx,rx,ly,ry,lz,rz);
+        for(int i=0;i<(1<<s);i++){
+          rx[i]=std::max(rx[i],lx[i]);
+          ry[i]=std::max(ry[i],ly[i]);
+          rz[i]=std::max(rz[i],lz[i]);
+        }
+        if constexpr(s<=2){
+          T3 ans=0;
+          for(int i=0;i<(1<<s);i++){
+            ans+=T3(rx[i]-lx[i])*T3(ry[i]-ly[i])*T3(rz[i]-lz[i])*parity[i];
+          }
+          return ans;
+        }
+        else{
+          T3 ans0=0,ans1=0,ans2=0,ans3=0;
+          for(int i=0;i<(1<<s);i+=4){
+            ans0+=T3(rx[i]-lx[i])*T3(ry[i]-ly[i])*T3(rz[i]-lz[i])*parity[i];
+            ans1+=T3(rx[i+1]-lx[i+1])*T3(ry[i+1]-ly[i+1])*T3(rz[i+1]-lz[i+1])*parity[i+1];
+            ans2+=T3(rx[i+2]-lx[i+2])*T3(ry[i+2]-ly[i+2])*T3(rz[i+2]-lz[i+2])*parity[i+2];
+            ans3+=T3(rx[i+3]-lx[i+3])*T3(ry[i+3]-ly[i+3])*T3(rz[i+3]-lz[i+3])*parity[i+3];
+          }
+          return ans0+ans1+ans2+ans3;
+        }
+      }
+    }
+    __builtin_unreachable();
+  }
+};
 template<typename T,typename T3>
 struct UnionRectangles3d{
   IntervalCompressor<T>compressor;
@@ -101,6 +172,8 @@ struct UnionRectangles3d{
   std::vector<std::pair<T,T>>buf;
   ManyVectors<Rect3d<T>>rectangles;
   T3 ans;
+  static constexpr int threshold=8;
+  UnionRectangles3d_small<T,T3,threshold>small;
   void compress(PartialVector<Rect3d<T>>&a,T&xlen,T&ylen,T&zlen){
     buf.clear();
     for(const auto&[lx,rx,ly,ry,lz,rz]:a){
@@ -129,9 +202,8 @@ struct UnionRectangles3d{
       rectangles.back(a.cap);
       return;
     }
-    if(a.size()<=1){
-      ans+=T3(xlen)*T3(ylen)*T3(zlen);
-      if(!a.empty())ans-=a[0].template area<T3>();
+    if(a.size()<=threshold){
+      ans+=small.solve(a,xlen,ylen,zlen);
       rectangles.back(a.cap);
       return;
     }
