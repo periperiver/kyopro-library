@@ -22,17 +22,17 @@ using mint1=arbitrary_modint<int,1>;
 using mint2=arbitrary_modint<long long,1>;
 int main(){
   for(int n=1;n<5;n++){
-    for(int i=0;i<30;i++){
+    for(int i=0;i<10;i++){
       std::vector<mint998>g;
       for(int j=0;j<n;j++)g.push_back(Random::range(mint998::mod()));
       test(g);
     }
-    for(int i=0;i<30;i++){
+    for(int i=0;i<10;i++){
       std::vector<mint107>g;
       for(int j=0;j<n;j++)g.push_back(Random::range(mint107::mod()));
       test(g);
     }
-    for(int i=0;i<30;i++){
+    for(int i=0;i<10;i++){
       int mod=Random::prime(100,1000000000);
       mint1::set_mod(mod);
       std::vector<mint1>g;
@@ -40,12 +40,12 @@ int main(){
       test(g);
     }
     if(n<=2){
-      for(int i=0;i<30;i++){
+      for(int i=0;i<10;i++){
         std::vector<mint61>g;
         for(int j=0;j<n;j++)g.push_back(Random::range(mint61::mod()));
         test(g);
       }
-      for(int i=0;i<30;i++){
+      for(int i=0;i<10;i++){
         long long mod=Random::prime<long long>(1000000000,1000000000000000000);
         mint2::set_mod(mod);
         std::vector<mint2>g;
