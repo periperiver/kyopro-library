@@ -17,7 +17,7 @@ namespace Random{
   }();
   std::mt19937_64 mt(seed);
   template<std::integral T>T get(){return mt();}
-  template<std::floating_point T>T get(){return T(mt())/T(1-ull);}
+  template<std::floating_point T>T get(){return T(mt())/T(-1ull);}
   template<std::integral T>T range(T n){return mt()%n;}
   template<std::integral T>T range(T l,T r){return l+mt()%(r-l);}
   template<std::integral T>std::pair<T,T>distinct(T n){
