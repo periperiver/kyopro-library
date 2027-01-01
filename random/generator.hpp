@@ -1,13 +1,20 @@
 #pragma once
+#include<iostream>
 #include<random>
 #include<type_traits>
 namespace Random{
-  const long long seed=
-  #ifdef FIX
-  0715;
-  #else
-  std::random_device{}();
-  #endif
+  const long long seed=[](){
+    long long res=
+    #ifdef FIX
+    0715;
+    #else
+    std::random_device{}();
+    #endif
+    #ifdef PROBLEM
+    std::cerr<<"seed="<<res<<std::endl;
+    #endif
+    return res;
+  }();
   std::mt19937_64 mt(seed);
   template<typename T>inline std::enable_if_t<std::is_integral_v<T>,T> get(){return mt();}
   template<typename T>inline std::enable_if_t<std::is_floating_point_v<T>,T> get(){return T(mt())/T(-1ull);}

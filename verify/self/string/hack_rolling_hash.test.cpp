@@ -21,7 +21,6 @@ void test(std::vector<T>g){
 using mint1=arbitrary_modint<int,1>;
 using mint2=arbitrary_modint<long long,1>;
 int main(){
-  std::cerr<<"seed="<<Random::seed<<std::endl;
   for(int n=1;n<5;n++){
     for(int i=0;i<30;i++){
       std::vector<mint998>g;

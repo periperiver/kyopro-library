@@ -21,7 +21,6 @@ void test(long long k){
   assert(kth_prime(k)==naive(k));
 }
 int main(){
-  std::cerr<<"seed="<<Random::seed<<std::endl;
   std::vector<int>primes=prime_sieve(100000000);
   for(int i=0;i<1000;i++){
     int k=Random::range(primes.size());
