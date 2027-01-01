@@ -76,7 +76,7 @@ public:
     }
   }
   inline int sum(int r)const{
-    return std::popcount(a[r>>6]&((1ull<<(r&63))-1))+bit.sum(r>>6);
+    return (r&63?std::popcount(a[r>>6]&((1ull<<(r&63))-1)):0)+bit.sum(r>>6);
   }
   inline int sum(int l,int r)const{return sum(r)-sum(l);}
 };
