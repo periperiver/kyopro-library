@@ -2,6 +2,7 @@
 #include<vector>
 #include<limits>
 #include "ntt_root.hpp"
+#include "ntt_simd.hpp"
 template<typename T>
 void dft(std::vector<T>&a){
   using value_type=typename T::value_type;

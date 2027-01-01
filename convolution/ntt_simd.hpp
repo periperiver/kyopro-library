@@ -6,8 +6,9 @@
 #include "../math/util.hpp"
 #include "../math/montgomery.hpp"
 #include "../math/montgomery_simd.hpp"
+#include "../other/simd_buf.hpp"
 namespace ntt_simd_impl{
-alignas(32) unsigned b[1<<24];
+using simd_buf::b;
 template<typename T>
 __attribute__((target("avx2")))
 void dft_simd(std::vector<T>&a){

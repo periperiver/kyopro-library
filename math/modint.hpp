@@ -49,12 +49,12 @@ private:
   template<typename U,std::enable_if_t<std::unsigned_integral<U>||std::is_same_v<U,__uint128_t>,std::nullptr_t> =nullptr>
   static constexpr value_type take_mod(U x){
     if constexpr(std::numeric_limits<U>::max()<umod)return x;
-    if constexpr(umod==(1ull<<61)-1){
+    else if constexpr(umod==(1ull<<61)-1){
       value_type res=(x>>61)+(x&umod);
       if(res>=umod)res-=umod;
       return res;
     }
-    if constexpr(umod==(1ull<<61)-(1ull<<24)+1){
+    else if constexpr(umod==(1ull<<61)-(1ull<<24)+1){
       value_type high=x>>61,low=x&((1ull<<61)-1);
       mul_type t=low+(mul_type(high)<<24)-high;
       high=t>>61,low=t&((1ull<<61)-1);
