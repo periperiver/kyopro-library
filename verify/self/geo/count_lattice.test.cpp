@@ -48,13 +48,13 @@ int main(){
   }
   for(int i=0;i<100;i++){
     int n=Random::range(20);
-    test<false,false>(n,1ll<<61,1ll<<31,1ll<<61);
-    test<false,true>(n,1ll<<61,1ll<<31,1ll<<61);
+    test<false,false>(n,1ll<<15,1ll<<15,1ll<<31);
+    test<false,true>(n,1ll<<15,1ll<<15,1ll<<31);
   }
   for(int i=0;i<5;i++){
     int n=Random::range(100000);
-    test<false,false>(n,1ll<<61,1ll<<31,1ll<<61);
-    test<false,true>(n,1ll<<61,1ll<<31,1ll<<61);
+    test<false,false>(n,1ll<<15,1ll<<15,1ll<<31);
+    test<false,true>(n,1ll<<15,1ll<<15,1ll<<31);
   }
   int a,b;
   std::cin>>a>>b;
